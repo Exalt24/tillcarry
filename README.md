@@ -2,32 +2,31 @@
 
 [![CI](https://github.com/Exalt24/tillcarry/actions/workflows/ci.yml/badge.svg)](https://github.com/Exalt24/tillcarry/actions/workflows/ci.yml)
 
-A technical assessment of a real open source PHP/CodeIgniter till system, plus a MySQL to PostgreSQL
-migration tool with its own verifier, run against that system's real schema and a seeded sample
-dataset built to include the awkward rows a decade of shop data actually has.
+A MySQL to PostgreSQL migration tool with its own verifier, plus a salvage or rebuild assessment of a real open source PHP/CodeIgniter till system.
 
 ![Running the migration and the verifier against the seeded database](docs/demo.gif)
 *Real output of `tillcarry migrate && tillcarry verify` against the seeded Open Source Point of Sale
 3.3.9 schema (sample data, local docker); full run in `docs/demo-captured.txt`.*
 
-Built and run on a public open source project with a seeded sample dataset in a local Docker stack.
+The tool runs against that system's real schema and a seeded sample dataset. The dataset is built to include the awkward rows a decade of shop data actually has. Everything was built and run on a public open source project in a local Docker stack.
 
 ## The two parts
 
 **The assessment** (`docs/assessment.md`): a "salvage or rebuild?" review of
-[opensourcepos/opensourcepos](https://github.com/opensourcepos/opensourcepos) 3.3.9 (MIT licensed),
-covering its architecture, its database, its dependencies against public CVE advisories, offline
-security leads with file:line citations, measured test coverage (0.34% of lines, from actually running
-its own PHPUnit suite with coverage on), a reuse/refactor/replace decision per area, and a phased
-modernization plan with effort ranges. Every number in it was run, not guessed.
+[opensourcepos/opensourcepos](https://github.com/opensourcepos/opensourcepos) 3.3.9 (MIT licensed).
+It covers the architecture, the database and the dependencies checked against public CVE advisories. It lists offline
+security leads with file:line citations. Test coverage is measured at 0.34% of lines, from running
+the project's own PHPUnit suite with coverage on. Each area gets a reuse, refactor or replace decision, and a phased
+modernization plan carries effort ranges. Every number in it was run, not guessed.
 
-**The migration** (`src/tillcarry/`): reads OSPOS's own MySQL schema, builds a type-mapped PostgreSQL
-schema (decimal money kept exact, `tinyint(1)` resolved to `boolean` only where the data proves it is
-one, case-insensitive unique keys mapped to `citext`), copies the data, quarantines rows whose foreign
-key parent is missing into a `_tillcarry_rejects` table with the reason (never drops them silently),
-logs every zero or impossible date it had to fix, and then a separate verifier that trusts none of the
-migrator's own claims: it replays the foreign keys over the source data itself, checksums every column,
-sums every money column to the cent, samples rows field by field, and checks every foreign key, index
+**The migration** (`src/tillcarry/`): reads OSPOS's own MySQL schema and builds a type-mapped PostgreSQL
+schema. Decimal money stays exact, `tinyint(1)` becomes `boolean` only where the data proves it is
+one, and case-insensitive unique keys map to `citext`. It then copies the data. Rows whose foreign
+key parent is missing go into a `_tillcarry_rejects` table with the reason, and none are dropped silently.
+Every zero or impossible date it had to fix is logged.
+
+A separate verifier trusts none of the migrator's own claims. It replays the foreign keys over the source data itself and checksums every column.
+It sums every money column to the cent and samples rows field by field. It also checks every foreign key, index
 and sequence in the target.
 
 ## Run it
@@ -62,9 +61,9 @@ payments total in PostgreSQL: 384480.49  (quarantined payments: 739.61)
 279/279 checks passed
 ```
 
-11,218 source rows, 11,164 loaded, 54 quarantined (every one with a logged reason; none dropped), 14
-zero or impossible dates coerced and logged, 279 independent checks, all passing. Run `tillcarry verify`
-again after deliberately damaging one row, one cent or one character in PostgreSQL and it fails: that
+The run read 11,218 source rows. It loaded 11,164 and quarantined 54, each with a logged reason and none dropped. It coerced and logged 14
+zero or impossible dates, and all 279 independent checks passed. Run `tillcarry verify`
+again after deliberately damaging one row, one cent or one character in PostgreSQL and it fails. That
 control is a permanent test (`tests/test_integration.py`, the `test_control_*` functions), not a one off
 demo.
 
@@ -75,12 +74,13 @@ python -m pytest -q                        # unit tests, no database needed, ~75
 docker compose up -d --wait && python -m pytest -q -m integration   # the full pipeline against the real containers
 ```
 
-The unit tests cover the type mapping rules (every MySQL type the schema uses, the boolean/smallint
-decision, zero-date handling) and the verifier's own canonical forms, independently of the migrator. The
-integration suite seeds, migrates, verifies, runs twice to prove it is idempotent, rolls back, and then
-deliberately breaks the target eight different ways (a deleted row, a wrong cent, a changed character,
-two values swapped between rows, an extra row, a forgotten quarantine entry, a dropped foreign key, a
-stale sequence) to prove the verifier actually notices every one, then heals and reverifies.
+The unit tests cover the type mapping rules: every MySQL type the schema uses, the boolean/smallint
+decision and zero-date handling. They also cover the verifier's own canonical forms, independently of the migrator.
+
+The integration suite seeds, migrates and verifies. It runs twice to prove it is idempotent, then rolls back.
+After that it deliberately breaks the target eight different ways: a deleted row, a wrong cent, a changed character,
+two values swapped between rows, an extra row, a forgotten quarantine entry, a dropped foreign key and a
+stale sequence. The verifier has to notice every one. The suite then heals the target and reverifies.
 
 ## Rollback
 
@@ -88,9 +88,9 @@ stale sequence) to prove the verifier actually notices every one, then heals and
 tillcarry rollback   # swaps the previous PostgreSQL schema back in; safe to run migrate again after
 ```
 
-Each `migrate` run builds the new schema alongside the old one and only renames it into place inside one
-transaction; the schema it replaces is kept as `ospos_prev`, so a rollback is two renames, not a restore
-from backup. Running `migrate` again after a rollback is safe (idempotent): it rebuilds from the current
+Each `migrate` run builds the new schema alongside the old one. It renames the new one into place inside one
+transaction and keeps the schema it replaces as `ospos_prev`. A rollback is two renames, not a restore
+from backup. Running `migrate` again after a rollback is safe (idempotent), since it rebuilds from the current
 MySQL source the same way every time.
 
 ## Architecture
@@ -110,23 +110,27 @@ flowchart LR
 ## What was hard
 
 The schema has one foreign key (`ospos_sales_items_taxes` to `ospos_sales_items`) whose declared parent
-column, `sale_id` alone, is not actually unique: MySQL permits this because it only requires the
-referenced columns to be a *prefix* of some index, not a full key, while PostgreSQL requires a true
+column, `sale_id` alone, is not actually unique. MySQL permits this because it only requires the
+referenced columns to be a *prefix* of some index, not a full key. PostgreSQL requires a true
 primary or unique key. The migration documents and repairs this (`FK_REPLACEMENTS` in `src/tillcarry/plan.py`)
-rather than silently dropping the relationship, and the seeded data plants rows that pass the loose
-MySQL version of the key and fail the correct one, specifically to prove the repair is doing something
+rather than silently dropping the relationship.
+
+The seeded data plants rows that pass the loose
+MySQL version of the key and fail the correct one. They are there to prove the repair is doing something
 real (`docs/assessment.md` section 3 has the full story).
 
 ## Limits
 
-Built and run on seeded sample data: a shop's own export can bring data shapes beyond this seed (the type
-map's own `ValueError` on an unrecognised MySQL type is deliberate: it refuses to guess rather than
-silently mis-map something new). The security section of the assessment is offline: grep based leads read
+Built and run on seeded sample data. A shop's own export can bring data shapes beyond this seed.
+The type map raises a `ValueError` on an unrecognised MySQL type. That is deliberate, because it refuses to guess rather than
+silently mis-map something new.
+
+The security section of the assessment is offline. Its leads are grep based, read
 and judged by hand, with one narrow, consented control test. Full limits list: `docs/assessment.md` section 10.
 
 ## Stack
 
-Python 3.11, PyMySQL, psycopg3, pytest; MySQL 8.4 and PostgreSQL 17 in Docker; the assessment's own
+Python 3.11, PyMySQL, psycopg3, pytest; MySQL 8.4 and PostgreSQL 17 in Docker. The assessment's own
 metrics and security-lead scripts are plain standard library Python (`scripts/assessment/`).
 
 ## License
