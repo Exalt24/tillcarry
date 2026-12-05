@@ -10,6 +10,8 @@ A MySQL to PostgreSQL migration tool with its own verifier, plus a salvage or re
 
 The tool runs against that system's real schema and a seeded sample dataset. The dataset is built to include the awkward rows a decade of shop data actually has. Everything was built and run on a public open source project in a local Docker stack.
 
+A third part, `laravel-api/`, is a Laravel REST API over the migrated PostgreSQL data (Sanctum tokens, two roles, a Redis queued export, PHPUnit). It is described in [laravel-api/README.md](laravel-api/README.md).
+
 ## The two parts
 
 **The assessment** (`docs/assessment.md`): a "salvage or rebuild?" review of
@@ -130,7 +132,7 @@ and judged by hand, with one narrow, consented control test. Full limits list: `
 
 ## Stack
 
-Python 3.11, PyMySQL, psycopg3, pytest; MySQL 8.4 and PostgreSQL 17 in Docker. The assessment's own
+Python 3.11, PyMySQL, psycopg3, pytest; MySQL 8.4 and PostgreSQL 17 in Docker. The Laravel API adds PHP 8.4, Laravel 13, Sanctum, Redis 7 and PHPUnit. The assessment's own
 metrics and security-lead scripts are plain standard library Python (`scripts/assessment/`).
 
 ## License

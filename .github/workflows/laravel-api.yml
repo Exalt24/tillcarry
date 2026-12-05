@@ -1,0 +1,93 @@
+name: Laravel API
+
+on:
+  push:
+    branches: [main]
+    paths: ["laravel-api/**", ".github/workflows/laravel-api.yml"]
+  pull_request:
+    paths: ["laravel-api/**", ".github/workflows/laravel-api.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  TILLCARRY_MYSQL_HOST: 127.0.0.1
+  TILLCARRY_MYSQL_PORT: 3306
+  TILLCARRY_MYSQL_USER: root
+  TILLCARRY_MYSQL_PASSWORD: ci-only
+  TILLCARRY_PG_HOST: 127.0.0.1
+  TILLCARRY_PG_PORT: 5432
+  TILLCARRY_PG_USER: postgres
+  TILLCARRY_PG_PASSWORD: ci-only
+  DB_CONNECTION: pgsql
+  DB_HOST: 127.0.0.1
+  DB_PORT: 5432
+  DB_DATABASE: tillcarry
+  DB_USERNAME: postgres
+  DB_PASSWORD: ci-only
+  LEGACY_DB_PORT: 3306
+  LEGACY_DB_PASSWORD: ci-only
+  REDIS_PORT: 6379
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only
+          MYSQL_DATABASE: ospos
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h127.0.0.1 -uroot -pci-only --silent"
+          --health-interval=3s --health-timeout=3s --health-retries=40
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: tillcarry
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd="pg_isready -U postgres -d tillcarry"
+          --health-interval=3s --health-timeout=3s --health-retries=40
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=3s --health-timeout=3s --health-retries=40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, pdo_mysql, redis, bcmath, pcntl
+          tools: composer:v2
+      - name: Put the migrated till data in PostgreSQL
+        run: |
+          pip install -e ".[dev]"
+          tillcarry seed
+          tillcarry migrate
+      - name: Install the API
+        working-directory: laravel-api
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+          php artisan migrate --force
+      - name: PHPUnit
+        working-directory: laravel-api
+        run: php artisan test
+      - name: Mutation check (every broken guard must fail the suite)
+        working-directory: laravel-api
+        run: php tests/mutation_check.php

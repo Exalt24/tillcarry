@@ -28,3 +28,40 @@ services:
       interval: 3s
       timeout: 3s
       retries: 40
+
+  # Laravel API proof (laravel-api/). Only started with: docker compose --profile laravel ...
+  redis:
+    image: redis:7-alpine
+    profiles: ["laravel"]
+    ports:
+      - "127.0.0.1:16379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  php:
+    build: ./laravel-api
+    profiles: ["laravel"]
+    working_dir: /app
+    volumes:
+      - ./laravel-api:/app
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: tillcarry
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${TILLCARRY_PG_PASSWORD:-lab-only}
+      LEGACY_DB_HOST: mysql
+      LEGACY_DB_PORT: 3306
+      LEGACY_DB_PASSWORD: ${TILLCARRY_MYSQL_PASSWORD:-lab-only}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      QUEUE_CONNECTION: redis
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
