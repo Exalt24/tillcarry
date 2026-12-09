@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Tillcarry.Api/Tillcarry.Api.csproj" />
+  <Project Path="tests/Tillcarry.Api.Tests/Tillcarry.Api.Tests.csproj" />
+</Solution>
