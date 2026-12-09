@@ -12,6 +12,8 @@ The tool runs against that system's real schema and a seeded sample dataset. The
 
 A third part, `laravel-api/`, is a Laravel REST API over the migrated PostgreSQL data (Sanctum tokens, two roles, a Redis queued export, PHPUnit). It is described in [laravel-api/README.md](laravel-api/README.md).
 
+A fourth part, `dotnet-api/`, is a C# / ASP.NET Core API over the same migrated PostgreSQL data with the same endpoints, the same two roles and the same export behaviour (EF Core with Npgsql, token auth, a background service for the export, 81 xUnit tests). It is described in [dotnet-api/README.md](dotnet-api/README.md).
+
 ## The two parts
 
 **The assessment** (`docs/assessment.md`): a "salvage or rebuild?" review of
@@ -132,7 +134,7 @@ and judged by hand, with one narrow, consented control test. Full limits list: `
 
 ## Stack
 
-Python 3.11, PyMySQL, psycopg3, pytest; MySQL 8.4 and PostgreSQL 17 in Docker. The Laravel API adds PHP 8.4, Laravel 13, Sanctum, Redis 7 and PHPUnit. The assessment's own
+Python 3.11, PyMySQL, psycopg3, pytest; MySQL 8.4 and PostgreSQL 17 in Docker. The Laravel API adds PHP 8.4, Laravel 13, Sanctum, Redis 7 and PHPUnit. The .NET API adds C#, ASP.NET Core on .NET 10, EF Core with Npgsql and xUnit. The assessment's own
 metrics and security-lead scripts are plain standard library Python (`scripts/assessment/`).
 
 ## License

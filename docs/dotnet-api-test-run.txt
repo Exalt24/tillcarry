@@ -1,0 +1,37 @@
+dotnet-api on the lab stack: PostgreSQL 17 from docker compose (port 15432), the till data seeded and migrated, SDK 10.0.405, net10.0.
+
+$ dotnet test --filter Category=Unit
+Passed!  - Failed:     0, Passed:    34, Skipped:     0, Total:    34, Duration: 270 ms - Tillcarry.Api.Tests.dll (net10.0)
+
+$ dotnet test --filter Category=Integration
+Passed!  - Failed:     0, Passed:    47, Skipped:     0, Total:    47, Duration: 11 s - Tillcarry.Api.Tests.dll (net10.0)
+
+$ dotnet test
+Total tests: 81
+     Passed: 81
+
+$ python tests/mutation_check.py 1-9
+CAUGHT    1 a cashier token reaches the reports
+CAUGHT    2 a cashier is given the manager abilities
+CAUGHT    3 the cost price goes to every token
+CAUGHT    4 any manager reads any export
+CAUGHT    5 a line total rounds half to even instead of half away from zero
+CAUGHT    6 the SQL line total rounds to a whole unit instead of the cent
+CAUGHT    7 a percent discount is read as something else in SQL
+CAUGHT    8 a percent discount is read as something else in C#
+CAUGHT    9 a typed percent sign matches every item
+
+9 of 9 mutants caught
+
+$ python tests/mutation_check.py 10-18
+CAUGHT   10 a redelivered export is written again
+CAUGHT   11 the report counts suspended and cancelled sales
+CAUGHT   12 the sign-in route has no rate limit
+CAUGHT   13 deleted items are listed
+CAUGHT   14 item names are not loaded with a sale
+CAUGHT   15 the till data can be saved to
+CAUGHT   16 a token is stored as itself, not as its hash
+CAUGHT   17 an expired token still signs in
+CAUGHT   18 an export has no length limit
+
+9 of 9 mutants caught

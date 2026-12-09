@@ -1,0 +1,32 @@
+dotnet-api (ASP.NET Core, net10.0) in a container against the migrated till data in PostgreSQL, lab accounts seeded.
+
+$ POST /api/tokens  (cashier)
+201 {"abilities": ["items:read", "sales:read"]}
+$ POST /api/tokens  (manager)
+201 {"abilities": ["items:read", "sales:read", "reports:read", "exports:create"]}
+$ POST /api/tokens  (wrong password)
+429 
+$ GET /api/items  (no token)
+401 {"message":"Unauthenticated."}
+$ GET /api/items?per_page=1  (cashier)
+200 {"item_id": 1, "name": "Crispy Highlighter 250ml", "category": "Stationery", "item_number": "490000000001", "unit_price": "106.66"}
+$ GET /api/items?per_page=1  (manager)
+200 {"item_id": 1, "name": "Crispy Highlighter 250ml", "category": "Stationery", "item_number": "490000000001", "unit_price": "106.66", "cost_price": "66.25"}
+$ GET /api/reports/daily-sales?from=2025-09-01&to=2025-09-04  (cashier)
+403 {"message":"Invalid ability provided."}
+$ GET /api/reports/daily-sales?from=2025-09-01&to=2025-09-04  (manager)
+200 {"from":"2025-09-01","to":"2025-09-04","days":[{"day":"2025-09-02","sales":1,"revenue":"369.51","paid":"413.85"}]}
+$ GET /api/sales/722  (cashier)
+200 total=314.19 paid=351.89 lines=2 first_line={"line": 1, "item_id": 31, "name": "Premium Paint Brush 100g", "quantity": "3.000", "unit_price": "83.18", "discount": "0.00", "discount_type": "percent", "line_total": "249.54"}
+$ POST /api/exports  (cashier)
+403 {"message":"Invalid ability provided."}
+$ POST /api/exports  (manager)
+202 {"id":130,"status":"queued","from":"2025-09-01","to":"2025-09-30","rows":null,"error":null}
+$ GET /api/exports/130  (manager, after the worker ran)
+200 {"id":130,"status":"done","from":"2025-09-01","to":"2025-09-30","rows":18,"error":null}
+
+$ head -4 /data/exports/daily-sales-130.csv  (inside the container)
+day,sales,revenue,paid
+2025-09-02,1,369.51,413.85
+2025-09-05,3,406.97,455.80
+2025-09-06,1,77.73,87.06
