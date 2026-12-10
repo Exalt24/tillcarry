@@ -25,8 +25,11 @@ class RegisterTest extends TestCase
         $this->assertSame(User::CASHIER, $user->role);
         $this->assertSame(['items:read', 'sales:read'], $res->json('abilities'));
 
+        // The issued token authenticates: revoking it with DELETE /api/tokens succeeds, then it is refused.
+        $this->withToken($res->json('token'))->deleteJson('/api/tokens')->assertNoContent();
+
         $this->app['auth']->forgetGuards();
-        $this->withToken($res->json('token'))->getJson('/api/items')->assertOk();
+        $this->withToken($res->json('token'))->deleteJson('/api/tokens')->assertUnauthorized();
     }
 
     public function test_a_role_sent_by_the_client_is_ignored(): void
