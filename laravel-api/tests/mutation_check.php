@@ -25,7 +25,9 @@ $mutants = [
     ['the report counts suspended sales too', 'app/Services/SalesMath.php',
         'WHERE s.sale_status = ? AND', 'WHERE s.sale_status >= ? AND'],
     ['the login route has no rate limit', 'routes/api.php',
-        "->middleware('throttle:5,1')", ''],
+        "[TokenController::class, 'store'])->middleware('throttle:5,1')", "[TokenController::class, 'store'])"],
+    ['the sign-up route has no rate limit', 'routes/api.php',
+        "[RegisterController::class, 'store'])->middleware('throttle:5,1')", "[RegisterController::class, 'store'])"],
 ];
 
 $caught = 0;

@@ -49,7 +49,7 @@ The lab accounts are `manager@tillcarry.test` and `cashier@tillcarry.test`, both
 - **Queue.** The job is queued once with a 202 answer. It writes the CSV. A redelivered job leaves the finished file alone. A job that gives up marks the export failed with the reason. A job really travels through Redis and a worker runs it.
 - **Both databases.** The same item model and the same money SQL give the same catalogue and the same cents on the legacy MySQL database and the migrated PostgreSQL one. The only differences are the rows the migration quarantined, which the test checks against the rejects table.
 
-`php tests/mutation_check.php` breaks the code one guard at a time (a missing ability check, a policy that always says yes, an eager load removed, a percent discount read as fixed, a percent sign passed unescaped to `LIKE`, a redelivered job that rewrites, suspended sales counted, the rate limit removed, the cost price sent to every token) and requires the suite to fail each time. 9 of 9 broken versions are caught. CI runs both in `.github/workflows/laravel-api.yml`.
+`php tests/mutation_check.php` breaks the code one guard at a time (a missing ability check, a policy that always says yes, an eager load removed, a percent discount read as fixed, a percent sign passed unescaped to `LIKE`, a redelivered job that rewrites, suspended sales counted, the rate limit removed from login or from sign-up, the cost price sent to every token) and requires the suite to fail each time. 10 of 10 broken versions are caught. CI runs both in `.github/workflows/laravel-api.yml`.
 
 ## What was hard
 
