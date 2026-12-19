@@ -17,8 +17,11 @@ namespace Tillcarry.Legacy.Data
             b.Entity<Sale>().ToTable("sales");
             b.Entity<SaleItem>().ToTable("sale_items");
             b.Entity<Payment>().ToTable("payments");
+            // One row per gateway event id: a redelivered webhook can never write a second payment, even if two deliveries race.
+            b.Entity<Payment>().HasIndex(p => p.GatewayRef).IsUnique();
             b.Entity<Sale>().HasMany(s => s.Items).WithOne().HasForeignKey(i => i.SaleId);
             b.Entity<Sale>().HasMany(s => s.Payments).WithOne().HasForeignKey(p => p.SaleId);
         }
     }
 }
+

@@ -1,0 +1,29 @@
+name: .NET Core 2.1 lab
+
+on:
+  push:
+    branches: [main]
+    paths: ["dotnet-legacy/**", ".github/workflows/dotnet-legacy.yml"]
+  pull_request:
+    paths: ["dotnet-legacy/**", ".github/workflows/dotnet-legacy.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  legacy-test:
+    # Linux only. .NET Core 2.1 needs OpenSSL 1.x, which today's runner images no longer carry, so the suite runs inside Microsoft's own 2.1 SDK image.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tests in the 2.1 SDK image
+        run: |
+          docker run --rm -v "$PWD/dotnet-legacy:/src" -w /src \
+            -e DOTNET_CLI_TELEMETRY_OPTOUT=1 -e DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
+            mcr.microsoft.com/dotnet/core/sdk:2.1 \
+            sh -c "dotnet test tests/Tillcarry.Legacy.Tests"

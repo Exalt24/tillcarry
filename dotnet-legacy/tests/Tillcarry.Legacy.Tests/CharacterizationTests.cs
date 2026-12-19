@@ -10,8 +10,8 @@ using Xunit;
 
 namespace Tillcarry.Legacy.Tests
 {
-    // Written BEFORE any fix, against the code as it came: each test pins what the service does today, defects included,
-    // so a later change can be shown to alter one behaviour and nothing else.
+    // Written BEFORE any fix, against the code as it came. These are the behaviours that were right and had to stay right; the four that were wrong were pinned
+    // here as well and are flipped in RegressionTests (see the first commit of this folder).
     public class CharacterizationTests
     {
         static string Sign(string body)
@@ -47,35 +47,6 @@ namespace Tillcarry.Legacy.Tests
         }
 
         [Fact]
-        public async Task Pins_the_list_filter_running_in_memory()
-        {
-            using (var app = new App())
-            {
-                await app.CreateClient().GetStringAsync("/api/sales");
-                Assert.Contains(app.Log.Warnings, w => w.Contains("evaluated locally"));
-            }
-        }
-
-        [Fact]
-        public async Task Pins_two_extra_queries_per_sale()
-        {
-            using (var app = new App())
-            {
-                await app.CreateClient().GetStringAsync("/api/sales");
-                int completed;
-                using (var db = app.NewContext()) completed = db.Sales.Count(s => s.Status == 0);
-                Assert.Equal(1 + 2 * completed, app.Log.Commands.Count);
-            }
-        }
-
-        [Fact]
-        public void Pins_a_halfway_line_total_rounded_to_even()
-        {
-            Assert.Equal(0.12m, Money.LineTotal(new SaleItem { Quantity = 1m, UnitPrice = 0.125m }));
-            Assert.Equal(0.14m, Money.LineTotal(new SaleItem { Quantity = 1m, UnitPrice = 0.135m }));
-        }
-
-        [Fact]
         public async Task Webhook_with_a_bad_signature_is_refused()
         {
             using (var app = new App())
@@ -99,17 +70,6 @@ namespace Tillcarry.Legacy.Tests
             }
         }
 
-        [Fact]
-        public async Task Pins_a_redelivered_webhook_paying_twice()
-        {
-            using (var app = new App())
-            {
-                var body = "{\"id\":\"evt_3\",\"sale_id\":1,\"amount\":5.00}";
-                var c = app.CreateClient();
-                await Post(c, body, Sign(body));
-                await Post(c, body, Sign(body));
-                using (var db = app.NewContext()) Assert.Equal(2, db.Payments.Count(p => p.GatewayRef == "evt_3"));
-            }
-        }
     }
 }
+

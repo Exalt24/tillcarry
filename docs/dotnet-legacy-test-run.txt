@@ -1,0 +1,43 @@
+dotnet-legacy, run with the .NET Core SDK 2.1.818 on Windows 11. Packages: EF Core 2.0.3 with the SQLite provider, ASP.NET Core 2.1 (Microsoft.AspNetCore 2.1.7, Mvc 2.1.3), xUnit 2.4.1.
+
+$ dotnet test tests/Tillcarry.Legacy.Tests
+Test run for C:\Projects\Professional\Projects\Apps\tillcarry\dotnet-legacy\tests\Tillcarry.Legacy.Tests\bin\Debug\netcoreapp2.1\Tillcarry.Legacy.Tests.dll(.NETCoreApp,Version=v2.1)
+  PASS Tillcarry.Legacy.Tests.RegressionTests.A_halfway_line_total_goes_away_from_zero(qty: "1", price: "2.675", discount: "0", type: 0, expected: "2.68") [5ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.A_halfway_line_total_goes_away_from_zero(qty: "1", price: "1.005", discount: "0", type: 1, expected: "1.01") [1ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.A_halfway_line_total_goes_away_from_zero(qty: "3", price: "0.835", discount: "0", type: 0, expected: "2.51") [1ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.A_halfway_line_total_goes_away_from_zero(qty: "1", price: "1.50", discount: "0.255", type: 1, expected: "1.25") [1ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.A_halfway_line_total_goes_away_from_zero(qty: "1", price: "0.135", discount: "0", type: 0, expected: "0.14") [1ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.A_halfway_line_total_goes_away_from_zero(qty: "1", price: "0.125", discount: "0", type: 0, expected: "0.13") [1ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.A_halfway_line_total_goes_away_from_zero(qty: "2", price: "1.25", discount: "50", type: 0, expected: "1.25") [1ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.A_wrong_or_missing_signature_is_refused_whatever_its_length(sig: "") [1s 241ms]
+  PASS Tillcarry.Legacy.Tests.CharacterizationTests.Webhook_with_a_good_signature_adds_one_payment [1s 286ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.A_wrong_or_missing_signature_is_refused_whatever_its_length(sig: "not-hex-at-all-and-much-longer-than-sixty-four-cha"...) [60ms]
+  PASS Tillcarry.Legacy.Tests.CharacterizationTests.Webhook_with_a_bad_signature_is_refused [62ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.A_wrong_or_missing_signature_is_refused_whatever_its_length(sig: "00") [56ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.The_unique_index_refuses_a_second_row_for_one_gateway_event [63ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.Cash_payments_with_no_gateway_event_can_repeat [48ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.A_sale_that_is_not_completed_has_no_detail [98ms]
+  PASS Tillcarry.Legacy.Tests.CharacterizationTests.List_returns_the_completed_sales_in_a_range [242ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.A_redelivered_webhook_pays_once_and_still_answers_200 [69ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.The_list_filter_is_translated_to_sql [60ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.The_query_count_does_not_grow_with_the_rows [126ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.Every_total_and_paid_matches_an_independent_recount [91ms]
+  PASS Tillcarry.Legacy.Tests.RegressionTests.The_range_includes_from_and_excludes_to [61ms]
+Test Run Successful.
+Total tests: 21
+     Passed: 21
+
+$ python mutation_check.py
+caught    the list filter runs in memory again  (2 failing tests, first: Tillcarry.Legacy.Tests.RegressionTests.The_list_filter_is_translated_to_sql [6)
+caught    lines and payments are not loaded with the sales  (2 failing tests, first: Tillcarry.Legacy.Tests.RegressionTests.The_query_count_does_not_grow_with_the_)
+caught    a halfway line total rounds to even  (5 failing tests, first: Tillcarry.Legacy.Tests.RegressionTests.A_halfway_line_total_goes_away_from_zer)
+caught    a refund counted as a payment  (1 failing tests, first: Tillcarry.Legacy.Tests.RegressionTests.Every_total_and_paid_matches_an_indepen)
+caught    the from time is exclusive  (2 failing tests, first: Tillcarry.Legacy.Tests.RegressionTests.The_list_filter_is_translated_to_sql [6)
+caught    the to time is inclusive  (1 failing tests, first: Tillcarry.Legacy.Tests.RegressionTests.The_range_includes_from_and_excludes_to)
+caught    a sale that is not completed has a detail page  (1 failing tests, first: Tillcarry.Legacy.Tests.RegressionTests.A_sale_that_is_not_completed_has_no_det)
+caught    any signature is accepted  (4 failing tests, first: Tillcarry.Legacy.Tests.RegressionTests.A_wrong_or_missing_signature_is_refused)
+caught    a redelivered event is written again (check and index both removed)  (2 failing tests, first: Tillcarry.Legacy.Tests.RegressionTests.The_unique_index_refuses_a_second_row_f)
+caught    the unique index on the gateway event id is removed  (1 failing tests, first: Tillcarry.Legacy.Tests.RegressionTests.The_unique_index_refuses_a_second_row_f)
+10 of 10 mutants caught
+
+The same suite inside the Linux container mcr.microsoft.com/dotnet/core/sdk:2.1, which is what CI runs: Total tests: 21, Passed: 21, Failed: 0.
