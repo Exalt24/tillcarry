@@ -14,7 +14,7 @@ A third part, `laravel-api/`, is a Laravel REST API over the migrated PostgreSQL
 
 A fourth part, `dotnet-api/`, is a C# / ASP.NET Core API over the same migrated PostgreSQL data with the same endpoints, the same two roles and the same export behaviour (EF Core with Npgsql, token auth, a background service for the export, 81 xUnit tests). It is described in [dotnet-api/README.md](dotnet-api/README.md).
 
-A fifth part, `dotnet-legacy/`, is a sales and payments API kept on .NET Core 2.1 and EF Core 2.0 on purpose: seven characterization tests were written before any change, then four defects they exposed were fixed one at a time (a list filter EF Core 2.0 ran in memory, two extra queries per sale, halfway totals rounded to even, a redelivered gateway webhook that paid twice), with 21 tests and a mutation check of 10 broken versions, all caught. It is described in [dotnet-legacy/README.md](dotnet-legacy/README.md).
+A fifth part, `dotnet-legacy/`, is a sales and payments API kept on .NET Core 2.1 and Entity Framework Core 2.0 on purpose: seven characterization tests were written before any change, then four defects they exposed were fixed one at a time (a list filter EF Core 2.0 ran in memory, two extra queries per sale, halfway totals rounded to even, a redelivered gateway webhook that paid twice), with 21 tests and a mutation check of 10 broken versions, all caught. It is described in [dotnet-legacy/README.md](dotnet-legacy/README.md).
 
 ## The two parts
 
