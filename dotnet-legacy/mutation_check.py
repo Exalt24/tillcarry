@@ -69,7 +69,7 @@ def main():
                 print(f"DID NOT BUILD (not a catch)  {name}")
             else:
                 caught += 1
-                failed = [l.strip() for l in out.splitlines() if l.strip().startswith("X ")]
+                failed = [line.strip() for line in out.splitlines() if line.strip().startswith("X ")]
                 print(f"caught    {name}  ({len(failed)} failing tests, first: {failed[0][2:80] if failed else '?'})")
             shutil.rmtree(work, ignore_errors=True)
     print(f"{caught} of {ran} mutants caught")
