@@ -1,0 +1,33 @@
+name: SuiteCRM client
+
+# Offline tests only: they replay recorded SuiteCRM responses, so no SuiteCRM is pulled here.
+on:
+  push:
+    branches: [main]
+    paths: ["suitecrm/**", ".github/workflows/suitecrm.yml"]
+  pull_request:
+    paths: ["suitecrm/**", ".github/workflows/suitecrm.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+      - name: Install
+        working-directory: suitecrm
+        run: composer install --no-interaction --prefer-dist
+      - name: PHPUnit (offline)
+        working-directory: suitecrm
+        run: vendor/bin/phpunit --exclude-group live

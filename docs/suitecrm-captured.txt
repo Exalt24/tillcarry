@@ -1,0 +1,38 @@
+SuiteCRM client against a local SuiteCRM 8.10.4 in Docker (PHP 8.3 and Apache), MariaDB 11.4, made-up data. Client run from PHP 8.4 on the host.
+
+$ docker compose up -d --wait   (installer lines from `docker compose logs suitecrm`)
+One or More Failed Checks: Please refer to the logs/install.log
+SuiteCRM Installation Completed
+SuiteCRM version saved: 8.10.4
+API client tillcarry-lab created
+
+$ php bin/demo.php --record tests/fixtures/suitecrm-exchanges.json
+created contact db1bc092-c4e0-4603-ba16-5bc1b3267033: Marisol Example
+created case 433664cd-46ba-4688-b679-d6a9279cb8c9: status Open_New, priority P2
+linked the contact to the case
+updated the case
+read back case number 1
+  name:       Till 2 can't print receipts
+  status:     Closed_Closed (state Closed)
+  resolution: Printer driver reinstalled and a test receipt printed.
+  contact:    Marisol Example
+a case that does not exist: GET /module/Cases/00000000-0000-0000-0000-000000000000 answered 400: Cases module with id 00000000-0000-0000-0000-000000000000 is not found
+a wrong client secret: POST /access_token answered 401: Client authentication failed
+recorded 10 exchanges
+
+$ SUITECRM_URL=http://localhost:18082 php vendor/bin/phpunit --testdox
+PHPUnit 12.5.52 by Sebastian Bergmann and contributors.
+
+Client (Tillcarry\SuiteCrm\Tests\Client)
+ ✔ The recorded run replays request for request
+ ✔ Html encoded text is decoded
+ ✔ A refused token is replaced and the call sent again
+ ✔ A second refusal is reported and not retried
+ ✔ A wrong secret stops before any api call
+ ✔ A missing record reports suite crms reason
+ ✔ A page that is not json is not treated as data
+
+Live (Tillcarry\SuiteCrm\Tests\Live)
+ ✔ A contact and a case go through the running suite crm
+
+OK (8 tests, 93 assertions)

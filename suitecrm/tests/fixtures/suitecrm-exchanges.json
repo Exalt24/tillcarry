@@ -1,0 +1,665 @@
+[
+    {
+        "method": "POST",
+        "path": "/legacy/Api/access_token",
+        "request": {
+            "grant_type": "client_credentials",
+            "client_id": "tillcarry-lab",
+            "client_secret": "redacted"
+        },
+        "status": 200,
+        "response": {
+            "token_type": "Bearer",
+            "expires_in": 3600,
+            "access_token": "redacted"
+        }
+    },
+    {
+        "method": "POST",
+        "path": "/legacy/Api/V8/module",
+        "request": {
+            "data": {
+                "type": "Contacts",
+                "attributes": {
+                    "first_name": "Marisol",
+                    "last_name": "Example",
+                    "email1": "marisol@example.test",
+                    "phone_work": "+61 2 5550 0100"
+                }
+            }
+        },
+        "status": 201,
+        "response": {
+            "data": {
+                "type": "Contact",
+                "id": "db1bc092-c4e0-4603-ba16-5bc1b3267033",
+                "attributes": {
+                    "name": "Marisol Example",
+                    "date_entered": "2026-12-30T00:31:16+00:00",
+                    "date_modified": "2026-12-30T00:31:16+00:00",
+                    "modified_user_id": "1",
+                    "modified_by_name": "Administrator",
+                    "created_by": "1",
+                    "created_by_name": "Administrator",
+                    "description": "",
+                    "deleted": "0",
+                    "created_by_link": "",
+                    "modified_user_link": "",
+                    "assigned_user_id": "",
+                    "assigned_user_name": "",
+                    "assigned_user_link": "",
+                    "SecurityGroups": "",
+                    "salutation": "",
+                    "first_name": "Marisol",
+                    "last_name": "Example",
+                    "full_name": "Marisol Example",
+                    "title": "",
+                    "photo": "",
+                    "department": "",
+                    "do_not_call": "0",
+                    "phone_home": "",
+                    "email": "",
+                    "phone_mobile": "",
+                    "phone_work": "+61 2 5550 0100",
+                    "phone_other": "",
+                    "phone_fax": "",
+                    "email1": "marisol@example.test",
+                    "email2": "",
+                    "invalid_email": "0",
+                    "email_opt_out": "0",
+                    "lawful_basis": "",
+                    "date_reviewed": "",
+                    "lawful_basis_source": "",
+                    "primary_address_street": "",
+                    "primary_address_street_2": "",
+                    "primary_address_street_3": "",
+                    "primary_address_city": "",
+                    "primary_address_state": "",
+                    "primary_address_postalcode": "",
+                    "primary_address_country": "",
+                    "alt_address_street": "",
+                    "alt_address_street_2": "",
+                    "alt_address_street_3": "",
+                    "alt_address_city": "",
+                    "alt_address_state": "",
+                    "alt_address_postalcode": "",
+                    "alt_address_country": "",
+                    "assistant": "",
+                    "assistant_phone": "",
+                    "email_addresses_primary": "",
+                    "email_addresses": "",
+                    "email_addresses_non_primary": "",
+                    "email_and_name1": "",
+                    "lead_source": "",
+                    "account_name": "",
+                    "account_id": "",
+                    "opportunity_role_fields": "",
+                    "opportunity_role_id": "",
+                    "opportunity_role": "",
+                    "reports_to_id": "",
+                    "report_to_name": "",
+                    "birthdate": "",
+                    "accounts": "",
+                    "reports_to_link": [],
+                    "opportunities": "",
+                    "bugs": "",
+                    "calls": "",
+                    "cases": "",
+                    "direct_reports": "",
+                    "emails": "",
+                    "documents": "",
+                    "leads": "",
+                    "meetings": "",
+                    "notes": "",
+                    "project": "",
+                    "am_projecttemplates_contacts_1": "",
+                    "tasks": "",
+                    "tasks_parent": "",
+                    "notes_parent": "",
+                    "user_sync": [],
+                    "campaign_id": "",
+                    "campaign_name": "",
+                    "campaigns": "",
+                    "campaign_contacts": [],
+                    "c_accept_status_fields": "",
+                    "m_accept_status_fields": "",
+                    "accept_status_id": "",
+                    "accept_status_name": "",
+                    "prospect_lists": "",
+                    "sync_contact": "",
+                    "fp_events_contacts": "",
+                    "aos_quotes": "",
+                    "aos_invoices": "",
+                    "aos_contracts": "",
+                    "e_invite_status_fields": "",
+                    "event_status_name": "",
+                    "event_invite_id": "",
+                    "e_accept_status_fields": "",
+                    "event_accept_status": "",
+                    "event_status_id": "",
+                    "project_contacts_1": "",
+                    "aop_case_updates": "",
+                    "joomla_account_id": "",
+                    "portal_account_disabled": false,
+                    "joomla_account_access": "",
+                    "portal_user_type": "Single",
+                    "jjwg_maps_address_c": "",
+                    "jjwg_maps_geocode_status_c": "",
+                    "jjwg_maps_lat_c": "0.00000000",
+                    "jjwg_maps_lng_c": "0.00000000"
+                },
+                "relationships": {
+                    "AM_ProjectTemplates": {
+                        "links": {
+                            "related": "V8/module/db1bc092-c4e0-4603-ba16-5bc1b3267033/relationships/am_projecttemplates_contacts_1"
+                        }
+                    },
+                    "AOS_Contracts": {
+                        "links": {
+                            "related": "V8/module/db1bc092-c4e0-4603-ba16-5bc1b3267033/relationships/aos_contracts"
+                        }
+                    },
+                    "AOS_Invoices": {
+                        "links": {
+                            "related": "V8/module/db1bc092-c4e0-4603-ba16-5bc1b3267033/relationships/aos_invoices"
+                        }
+                    },
+                    "AOS_Quotes": {
+                        "links": {
+                            "related": "V8/module/db1bc092-c4e0-4603-ba16-5bc1b3267033/relationships/aos_quotes"
+                        }
+                    },
+                    "CampaignLog": {
+                        "links": {
+                            "related": "V8/module/db1bc092-c4e0-4603-ba16-5bc1b3267033/relationships/campaigns"
+                        }
+                    },
+                    "EmailAddress": {
+                        "links": {
+                            "related": "V8/module/db1bc092-c4e0-4603-ba16-5bc1b3267033/relationships/email_addresses"
+                        }
+                    },
+                    "Opportunities": {
+                        "links": {
+                            "related": "V8/module/db1bc092-c4e0-4603-ba16-5bc1b3267033/relationships/opportunities"
+                        }
+                    },
+                    "Project": {
+                        "links": {
+                            "related": "V8/module/db1bc092-c4e0-4603-ba16-5bc1b3267033/relationships/project_contacts_1"
+                        }
+                    },
+                    "ProspectLists": {
+                        "links": {
+                            "related": "V8/module/db1bc092-c4e0-4603-ba16-5bc1b3267033/relationships/prospect_lists"
+                        }
+                    },
+                    "SecurityGroups": {
+                        "links": {
+                            "related": "V8/module/db1bc092-c4e0-4603-ba16-5bc1b3267033/relationships/SecurityGroups"
+                        }
+                    },
+                    "Users": {
+                        "links": {
+                            "related": "V8/module/db1bc092-c4e0-4603-ba16-5bc1b3267033/relationships/created_by_link"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "method": "POST",
+        "path": "/legacy/Api/V8/module",
+        "request": {
+            "data": {
+                "type": "Cases",
+                "attributes": {
+                    "name": "Till 2 can't print receipts",
+                    "status": "Open_New",
+                    "priority": "P2",
+                    "description": "Receipt printer on till 2 stopped after the Monday restart."
+                }
+            }
+        },
+        "status": 201,
+        "response": {
+            "data": {
+                "type": "Case",
+                "id": "433664cd-46ba-4688-b679-d6a9279cb8c9",
+                "attributes": {
+                    "name": "Till 2 can&#039;t print receipts",
+                    "date_entered": "2026-12-30T00:31:16+00:00",
+                    "date_modified": "2026-12-30T00:31:16+00:00",
+                    "modified_user_id": "1",
+                    "modified_by_name": "Administrator",
+                    "created_by": "1",
+                    "created_by_name": "Administrator",
+                    "description": "Receipt printer on till 2 stopped after the Monday restart.",
+                    "deleted": "0",
+                    "created_by_link": "",
+                    "modified_user_link": "",
+                    "assigned_user_id": "",
+                    "assigned_user_name": "",
+                    "assigned_user_link": "",
+                    "SecurityGroups": "",
+                    "case_number": "1",
+                    "type": "",
+                    "status": "Open_New",
+                    "priority": "P2",
+                    "resolution": "",
+                    "work_log": "",
+                    "suggestion_box": "",
+                    "account_name": "",
+                    "account_name1": "",
+                    "account_id": "",
+                    "state": "Open",
+                    "case_update_form": "",
+                    "contact_created_by": "",
+                    "contact_created_by_name": "",
+                    "contact_created_by_id": "",
+                    "tasks": "",
+                    "notes": "",
+                    "meetings": "",
+                    "emails": "",
+                    "documents": "",
+                    "calls": "",
+                    "bugs": "",
+                    "contacts": "",
+                    "accounts": "",
+                    "project": "",
+                    "update_text": "",
+                    "internal": "",
+                    "aop_case_updates_threaded": "",
+                    "aop_case_updates": "",
+                    "aop_case_events": "",
+                    "jjwg_maps_lng_c": "0.00000000",
+                    "jjwg_maps_address_c": "",
+                    "jjwg_maps_geocode_status_c": "",
+                    "jjwg_maps_lat_c": "0.00000000"
+                },
+                "relationships": {
+                    "Contacts": {
+                        "links": {
+                            "related": "V8/module/433664cd-46ba-4688-b679-d6a9279cb8c9/relationships/contact_created_by"
+                        }
+                    },
+                    "SecurityGroups": {
+                        "links": {
+                            "related": "V8/module/433664cd-46ba-4688-b679-d6a9279cb8c9/relationships/SecurityGroups"
+                        }
+                    },
+                    "Users": {
+                        "links": {
+                            "related": "V8/module/433664cd-46ba-4688-b679-d6a9279cb8c9/relationships/created_by_link"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "method": "POST",
+        "path": "/legacy/Api/V8/module/Cases/433664cd-46ba-4688-b679-d6a9279cb8c9/relationships",
+        "request": {
+            "data": {
+                "type": "Contacts",
+                "id": "db1bc092-c4e0-4603-ba16-5bc1b3267033"
+            }
+        },
+        "status": 201,
+        "response": {
+            "meta": {
+                "message": "Contact with id db1bc092-c4e0-4603-ba16-5bc1b3267033 has been added to Case with id 433664cd-46ba-4688-b679-d6a9279cb8c9"
+            },
+            "data": []
+        }
+    },
+    {
+        "method": "PATCH",
+        "path": "/legacy/Api/V8/module",
+        "request": {
+            "data": {
+                "type": "Cases",
+                "id": "433664cd-46ba-4688-b679-d6a9279cb8c9",
+                "attributes": {
+                    "state": "Closed",
+                    "status": "Closed_Closed",
+                    "resolution": "Printer driver reinstalled and a test receipt printed."
+                }
+            }
+        },
+        "status": 201,
+        "response": {
+            "data": {
+                "type": "Case",
+                "id": "433664cd-46ba-4688-b679-d6a9279cb8c9",
+                "attributes": {
+                    "name": "Till 2 can&#039;t print receipts",
+                    "date_entered": "2026-12-30T00:31:16+00:00",
+                    "date_modified": "2026-12-30T00:31:16+00:00",
+                    "modified_user_id": "1",
+                    "modified_by_name": "Administrator",
+                    "created_by": "1",
+                    "created_by_name": "Administrator",
+                    "description": "Receipt printer on till 2 stopped after the Monday restart.",
+                    "deleted": "0",
+                    "created_by_link": "",
+                    "modified_user_link": "",
+                    "assigned_user_id": "",
+                    "assigned_user_name": "",
+                    "assigned_user_link": "",
+                    "SecurityGroups": "",
+                    "case_number": "1",
+                    "type": "",
+                    "status": "Closed_Closed",
+                    "priority": "P2",
+                    "resolution": "Printer driver reinstalled and a test receipt printed.",
+                    "work_log": "",
+                    "suggestion_box": "",
+                    "account_name": "",
+                    "account_name1": "",
+                    "account_id": "",
+                    "state": "Closed",
+                    "case_update_form": "",
+                    "contact_created_by": "",
+                    "contact_created_by_name": "",
+                    "contact_created_by_id": "",
+                    "tasks": "",
+                    "notes": "",
+                    "meetings": "",
+                    "emails": "",
+                    "documents": "",
+                    "calls": "",
+                    "bugs": "",
+                    "contacts": "",
+                    "accounts": "",
+                    "project": "",
+                    "update_text": "",
+                    "internal": "",
+                    "aop_case_updates_threaded": "",
+                    "aop_case_updates": "",
+                    "aop_case_events": "",
+                    "jjwg_maps_lng_c": "0.00000000",
+                    "jjwg_maps_address_c": "",
+                    "jjwg_maps_geocode_status_c": "",
+                    "jjwg_maps_lat_c": "0.00000000"
+                },
+                "relationships": {
+                    "Contacts": {
+                        "links": {
+                            "related": "V8/module/433664cd-46ba-4688-b679-d6a9279cb8c9/relationships/contact_created_by"
+                        }
+                    },
+                    "SecurityGroups": {
+                        "links": {
+                            "related": "V8/module/433664cd-46ba-4688-b679-d6a9279cb8c9/relationships/SecurityGroups"
+                        }
+                    },
+                    "Users": {
+                        "links": {
+                            "related": "V8/module/433664cd-46ba-4688-b679-d6a9279cb8c9/relationships/created_by_link"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "method": "GET",
+        "path": "/legacy/Api/V8/module/Cases/433664cd-46ba-4688-b679-d6a9279cb8c9",
+        "request": null,
+        "status": 200,
+        "response": {
+            "data": {
+                "type": "Case",
+                "id": "433664cd-46ba-4688-b679-d6a9279cb8c9",
+                "attributes": {
+                    "name": "Till 2 can&#039;t print receipts",
+                    "date_entered": "2026-12-30T00:31:16+00:00",
+                    "date_modified": "2026-12-30T00:31:16+00:00",
+                    "modified_user_id": "1",
+                    "modified_by_name": "Administrator",
+                    "created_by": "1",
+                    "created_by_name": "Administrator",
+                    "description": "Receipt printer on till 2 stopped after the Monday restart.",
+                    "deleted": "0",
+                    "created_by_link": "",
+                    "modified_user_link": "",
+                    "assigned_user_id": "",
+                    "assigned_user_name": "",
+                    "assigned_user_link": "",
+                    "SecurityGroups": "",
+                    "case_number": "1",
+                    "type": "",
+                    "status": "Closed_Closed",
+                    "priority": "P2",
+                    "resolution": "Printer driver reinstalled and a test receipt printed.",
+                    "work_log": "",
+                    "suggestion_box": "",
+                    "account_name": "",
+                    "account_name1": "",
+                    "account_id": "",
+                    "state": "Closed",
+                    "case_update_form": "",
+                    "contact_created_by": "",
+                    "contact_created_by_name": "",
+                    "contact_created_by_id": "",
+                    "tasks": "",
+                    "notes": "",
+                    "meetings": "",
+                    "emails": "",
+                    "documents": "",
+                    "calls": "",
+                    "bugs": "",
+                    "contacts": "",
+                    "accounts": "",
+                    "project": "",
+                    "update_text": "",
+                    "internal": "",
+                    "aop_case_updates_threaded": "",
+                    "aop_case_updates": "",
+                    "aop_case_events": "",
+                    "jjwg_maps_lng_c": "0.00000000",
+                    "jjwg_maps_address_c": "",
+                    "jjwg_maps_geocode_status_c": "",
+                    "jjwg_maps_lat_c": "0.00000000"
+                },
+                "relationships": {
+                    "Contacts": {
+                        "links": {
+                            "related": "V8/module/Cases/433664cd-46ba-4688-b679-d6a9279cb8c9/relationships/contact_created_by"
+                        }
+                    },
+                    "SecurityGroups": {
+                        "links": {
+                            "related": "V8/module/Cases/433664cd-46ba-4688-b679-d6a9279cb8c9/relationships/SecurityGroups"
+                        }
+                    },
+                    "Users": {
+                        "links": {
+                            "related": "V8/module/Cases/433664cd-46ba-4688-b679-d6a9279cb8c9/relationships/created_by_link"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    {
+        "method": "GET",
+        "path": "/legacy/Api/V8/module/Cases/433664cd-46ba-4688-b679-d6a9279cb8c9/relationships/contacts",
+        "request": null,
+        "status": 200,
+        "response": {
+            "meta": {
+                "total-records": 1,
+                "total-pages": 1,
+                "records-on-this-page": 1
+            },
+            "data": [
+                {
+                    "type": "Contact",
+                    "id": "db1bc092-c4e0-4603-ba16-5bc1b3267033",
+                    "attributes": {
+                        "name": "Marisol Example",
+                        "date_entered": "2026-12-30T00:31:16+00:00",
+                        "date_modified": "2026-12-30T00:31:16+00:00",
+                        "modified_user_id": "1",
+                        "modified_by_name": "Administrator",
+                        "created_by": "1",
+                        "created_by_name": "Administrator",
+                        "description": "",
+                        "deleted": "0",
+                        "created_by_link": "",
+                        "modified_user_link": "",
+                        "assigned_user_id": "",
+                        "assigned_user_name": "",
+                        "assigned_user_link": "",
+                        "SecurityGroups": "",
+                        "salutation": "",
+                        "first_name": "Marisol",
+                        "last_name": "Example",
+                        "full_name": "Marisol Example",
+                        "title": "",
+                        "photo": "",
+                        "department": "",
+                        "do_not_call": "0",
+                        "phone_home": "",
+                        "email": "",
+                        "phone_mobile": "",
+                        "phone_work": "+61 2 5550 0100",
+                        "phone_other": "",
+                        "phone_fax": "",
+                        "email1": "marisol@example.test",
+                        "email2": "",
+                        "invalid_email": "0",
+                        "email_opt_out": "0",
+                        "lawful_basis": "",
+                        "date_reviewed": "",
+                        "lawful_basis_source": "",
+                        "primary_address_street": "",
+                        "primary_address_street_2": "",
+                        "primary_address_street_3": "",
+                        "primary_address_city": "",
+                        "primary_address_state": "",
+                        "primary_address_postalcode": "",
+                        "primary_address_country": "",
+                        "alt_address_street": "",
+                        "alt_address_street_2": "",
+                        "alt_address_street_3": "",
+                        "alt_address_city": "",
+                        "alt_address_state": "",
+                        "alt_address_postalcode": "",
+                        "alt_address_country": "",
+                        "assistant": "",
+                        "assistant_phone": "",
+                        "email_addresses_primary": "",
+                        "email_addresses": "",
+                        "email_addresses_non_primary": "",
+                        "email_and_name1": "",
+                        "lead_source": "",
+                        "account_name": "",
+                        "account_id": "",
+                        "opportunity_role_fields": "",
+                        "opportunity_role_id": "",
+                        "opportunity_role": "",
+                        "reports_to_id": "",
+                        "report_to_name": "",
+                        "birthdate": "",
+                        "accounts": "",
+                        "reports_to_link": [],
+                        "opportunities": "",
+                        "bugs": "",
+                        "calls": "",
+                        "cases": "",
+                        "direct_reports": "",
+                        "emails": "",
+                        "documents": "",
+                        "leads": "",
+                        "meetings": "",
+                        "notes": "",
+                        "project": "",
+                        "am_projecttemplates_contacts_1": "",
+                        "tasks": "",
+                        "tasks_parent": "",
+                        "notes_parent": "",
+                        "user_sync": [],
+                        "campaign_id": "",
+                        "campaign_name": "",
+                        "campaigns": "",
+                        "campaign_contacts": [],
+                        "c_accept_status_fields": "",
+                        "m_accept_status_fields": "",
+                        "accept_status_id": "",
+                        "accept_status_name": "",
+                        "prospect_lists": "",
+                        "sync_contact": "",
+                        "fp_events_contacts": "",
+                        "aos_quotes": "",
+                        "aos_invoices": "",
+                        "aos_contracts": "",
+                        "e_invite_status_fields": "",
+                        "event_status_name": "",
+                        "event_invite_id": "",
+                        "e_accept_status_fields": "",
+                        "event_accept_status": "",
+                        "event_status_id": "",
+                        "project_contacts_1": "",
+                        "aop_case_updates": "",
+                        "joomla_account_id": "",
+                        "portal_account_disabled": false,
+                        "joomla_account_access": "",
+                        "portal_user_type": "Single",
+                        "jjwg_maps_lng_c": "0.00000000",
+                        "jjwg_maps_address_c": "",
+                        "jjwg_maps_geocode_status_c": "",
+                        "jjwg_maps_lat_c": "0.00000000"
+                    },
+                    "links": {
+                        "self": "V8/module/Contact/db1bc092-c4e0-4603-ba16-5bc1b3267033"
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "method": "GET",
+        "path": "/legacy/Api/V8/module/Cases/00000000-0000-0000-0000-000000000000",
+        "request": null,
+        "status": 400,
+        "response": {
+            "errors": {
+                "status": 400,
+                "title": null,
+                "detail": "Cases module with id 00000000-0000-0000-0000-000000000000 is not found"
+            }
+        }
+    },
+    {
+        "method": "GET",
+        "path": "/legacy/Api/V8/module/Cases/433664cd-46ba-4688-b679-d6a9279cb8c9",
+        "request": null,
+        "status": 401,
+        "response": {
+            "error": "access_denied",
+            "error_description": "The resource owner or authorization server denied the request.",
+            "hint": "The JWT string must have two dots",
+            "message": "The resource owner or authorization server denied the request."
+        }
+    },
+    {
+        "method": "POST",
+        "path": "/legacy/Api/access_token",
+        "request": {
+            "grant_type": "client_credentials",
+            "client_id": "tillcarry-lab",
+            "client_secret": "redacted"
+        },
+        "status": 401,
+        "response": {
+            "error": "invalid_client",
+            "error_description": "Client authentication failed",
+            "message": "Client authentication failed"
+        }
+    }
+]

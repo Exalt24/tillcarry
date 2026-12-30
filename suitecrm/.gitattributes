@@ -1,0 +1,5 @@
+# These run inside the Linux container, so they stay LF on a Windows checkout.
+*.sh text eol=lf
+*.php text eol=lf
+*.conf text eol=lf
+*.ini text eol=lf
