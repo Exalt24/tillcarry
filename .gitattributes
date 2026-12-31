@@ -1,0 +1,3 @@
+# Linux-consumed files must be LF on every machine, or Docker fails on a Windows checkout.
+dotnet-api/Dockerfile text eol=lf
+suitecrm/Dockerfile text eol=lf
