@@ -1,0 +1,13 @@
+  unplugged printer says: unknown: CHECK THE PAPER before pressing again: stopped part way (job status 0x2010), cancelled in the queue
+  paused printer says: not_printed: nothing printed: not taken by the printer in 4s (job status 0x0), cancelled in the queue
+  ledger: ('b9aca6d809d8', 'B', 'not_printed', 'tillcarry-proof-main')
+  ledger: ('1bb8d327c168', 'C', 'printed', 'tillcarry-proof-main')
+  ledger: ('d90fcf630962', 'B', 'unknown', 'tillcarry-proof-unplugged')
+  ledger: ('db0bda11ec93', 'A', 'printed', 'tillcarry-proof-main')
+PASS print through the spooler: printed on tillcarry-proof-main
+PASS printer port received 1 job with the offer text and a cut
+PASS unplugged printer is not reported as printed (unknown)
+PASS no job is left in the queue that could print later (0 left)
+PASS missing first printer, backup used: printed on tillcarry-proof-main
+PASS paused printer reports nothing printed (not_printed)
+PASS after resuming, the cancelled job never arrives (2 jobs in total)

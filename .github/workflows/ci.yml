@@ -57,6 +57,11 @@ jobs:
         run: ruff check .
       - name: Unit tests (no database)
         run: python -m pytest -q --ignore=tests/test_integration.py
+      - name: Receipt printing rules (fake printer and the Stream Deck library's dummy device)
+        working-directory: receipt-print
+        run: |
+          pip install python-escpos streamdeck
+          python -m pytest -q tests
       - name: Seed the invented OSPOS dataset into MySQL
         run: tillcarry seed
       - name: Migrate MySQL to PostgreSQL

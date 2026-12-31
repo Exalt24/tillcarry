@@ -1,0 +1,14 @@
+{
+  "shop": "HARBOUR STREET HARDWARE",
+  "printers": ["Receipt printer", "Receipt printer backup"],
+  "database": "receipts.db",
+  "mode": "weighted",
+  "debounce_seconds": 1.5,
+  "print_timeout_seconds": 8,
+  "reprint_pin": "2468",
+  "offers": [
+    {"id": "A", "title": "10% OFF PAINT", "weight": 5, "cap": null, "lines": ["Show this slip at the till.", "Valid this week."]},
+    {"id": "B", "title": "FREE KEY CUT", "weight": 3, "cap": 100, "lines": ["One per customer.", "Valid this week."]},
+    {"id": "C", "title": "FREE TOOL SHARPENING", "weight": 1, "cap": 20, "lines": ["Bring one tool.", "Valid this week."]}
+  ]
+}

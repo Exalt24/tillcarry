@@ -18,6 +18,8 @@ A fifth part, `dotnet-legacy/`, is a sales and payments API kept on .NET Core 2.
 
 A sixth part, `suitecrm/`, is a small plain PHP client for the SuiteCRM V8 JSON:API (OAuth2 client credentials; it creates a contact and a case, links them, closes the case and reads it back), run against a local SuiteCRM 8.10.4 with MariaDB in Docker with made-up data. It is described in [suitecrm/README.md](suitecrm/README.md).
 
+A seventh part, `receipt-print/`, is a Windows Python receipt station for a till: ESC/POS over the Windows spooler, a SQLite log written before each print, double press protection, a cancelled job when the printer does not take it (so it cannot print later), a backup printer, a PIN for reprints, and keyboard or Elgato Stream Deck buttons. It was driven against a test printer on the same PC, not a physical one. It is described in [receipt-print/README.md](receipt-print/README.md).
+
 ## The two parts
 
 **The assessment** (`docs/assessment.md`): a "salvage or rebuild?" review of
