@@ -20,6 +20,8 @@ A sixth part, `suitecrm/`, is a small plain PHP client for the SuiteCRM V8 JSON:
 
 A seventh part, `receipt-print/`, is a Windows Python receipt station for a till: ESC/POS over the Windows spooler, a SQLite log written before each print, double press protection, a cancelled job when the printer does not take it (so it cannot print later), a backup printer, a PIN for reprints, and keyboard or Elgato Stream Deck buttons. It was driven against a test printer on the same PC, not a physical one. It is described in [receipt-print/README.md](receipt-print/README.md).
 
+An eighth part, `mysql-ops/`, is a MySQL 8.4 database layer over the same till schema: stored functions, views, procedures (daily close, reorder report, data repair), triggers for price audit and stock movement, a nightly event, CSV export, and the till's own item sales report made fast on a generated million sale lines, with `EXPLAIN ANALYZE` before and after. It is described in [mysql-ops/README.md](mysql-ops/README.md).
+
 ## The two parts
 
 **The assessment** (`docs/assessment.md`): a "salvage or rebuild?" review of
@@ -140,7 +142,7 @@ and judged by hand, with one narrow, consented control test. Full limits list: `
 
 ## Stack
 
-Python 3.11, PyMySQL, psycopg3, pytest; MySQL 8.4 and PostgreSQL 17 in Docker. The Laravel API adds PHP 8.4, Laravel 13, Sanctum, Redis 7 and PHPUnit. The .NET API adds C#, ASP.NET Core on .NET 10, EF Core with Npgsql and xUnit. The legacy lab adds .NET Core 2.1, EF Core 2.0 with SQLite and xUnit. The SuiteCRM client adds SuiteCRM 8.10.4, MariaDB 11.4, cURL and PHPUnit. The assessment's own
+Python 3.11, PyMySQL, psycopg3, pytest; MySQL 8.4 and PostgreSQL 17 in Docker. The Laravel API adds PHP 8.4, Laravel 13, Sanctum, Redis 7 and PHPUnit. The .NET API adds C#, ASP.NET Core on .NET 10, EF Core with Npgsql and xUnit. The legacy lab adds .NET Core 2.1, EF Core 2.0 with SQLite and xUnit. The SuiteCRM client adds SuiteCRM 8.10.4, MariaDB 11.4, cURL and PHPUnit. The MySQL layer adds stored procedures, functions, triggers, views and events on MySQL 8.4. The assessment's own
 metrics and security-lead scripts are plain standard library Python (`scripts/assessment/`).
 
 ## License

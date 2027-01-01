@@ -1,0 +1,160 @@
+MySQL 8.4.13, innodb_buffer_pool_size 128 MB, client on Windows 11
+rows: ospos_sales 333334, ospos_sales_items 999602, ospos_inventory 936984, ospos_items 1000
+report: the till's Items summary, 2026-06-01 to 2026-06-30; median of 5 runs after one warm-up run
+
+1 as OSPOS 3.3.9 builds it                            4305.8 ms   1000 rows, same rows as step 1
+2 same SQL, date range on sale_time                    338.5 ms   1000 rows, same rows as step 1
+3 rewritten as one statement                           179.7 ms   1000 rows, same rows as step 1
+4 plus index (sale_status, sale_time, sale_type)       159.6 ms   1000 rows, same rows as step 1
+step 1 to step 4: 27.0 times faster
+
+other jobs on the same data, one run each:
+  sp_daily_close('2026-06-15')                      14.2 ms
+  sp_reorder_report(1, '2027-01-01', 30, 14)       124.0 ms   204 items to order
+  sp_repair_data(0), a check of the whole data   11916.1 ms   0 problems found
+
+=== EXPLAIN ANALYZE, 1 as OSPOS 3.3.9 builds it
+-- filling ospos_sales_items_taxes_temp
+-> Group aggregate: sum(round(sales_items_taxes.item_tax_amount,2))  (cost=840502 rows=316985) (actual time=2142..3098 rows=41122 loops=1)
+    -> Nested loop inner join  (cost=808803 rows=316985) (actual time=2142..3078 rows=41122 loops=1)
+        -> Nested loop inner join  (cost=697859 rows=316985) (actual time=1.13..2331 rows=999602 loops=1)
+            -> Index scan on sales_items_taxes using PRIMARY  (cost=100635 rows=996472) (actual time=0.907..439 rows=999602 loops=1)
+            -> Filter: (sales_items.line = sales_items_taxes.line)  (cost=0.281 rows=0.318) (actual time=0.00133..0.00177 rows=1 loops=999602)
+                -> Covering index lookup on sales_items using sale_id (sale_id=sales_items_taxes.sale_id)  (cost=0.281 rows=3.18) (actual time=0.00106..0.00149 rows=3.67 loops=999602)
+        -> Filter: (cast(sales.sale_time as date) between '2026-06-01' and '2026-06-30')  (cost=0.25 rows=1) (actual time=663e-6..667e-6 rows=0.0411 loops=999602)
+            -> Single-row index lookup on sales using PRIMARY (sale_id=sales_items_taxes.sale_id)  (cost=0.25 rows=1) (actual time=327e-6..351e-6 rows=1 loops=999602)
+
+-- filling ospos_sales_payments_temp
+-> Group aggregate: sum((case when (payments.cash_adjustment = 0) then payments.payment_amount else 0 end)), sum((case when (payments.cash_adjustment = 1) then payments.payment_amount else 0 end)), sum(payments.cash_refund), group_concat(concat(payments.payment_type,' ',(payments.payment_amount - payments.cash_refund)) separator ', ')  (cost=172078 rows=312181) (actual time=363..501 rows=12876 loops=1)
+    -> Nested loop inner join  (cost=140860 rows=312181) (actual time=363..492 rows=12876 loops=1)
+        -> Sort: payments.sale_id  (cost=31596 rows=312181) (actual time=108..127 rows=313359 loops=1)
+            -> Table scan on payments  (cost=31596 rows=312181) (actual time=2.47..59.2 rows=313359 loops=1)
+        -> Filter: (cast(sales.sale_time as date) between '2026-06-01' and '2026-06-30')  (cost=0.25 rows=1) (actual time=0.00108..0.00109 rows=0.0411 loops=313359)
+            -> Single-row index lookup on sales using PRIMARY (sale_id=payments.sale_id)  (cost=0.25 rows=1) (actual time=747e-6..769e-6 rows=1 loops=313359)
+
+-- the report
+-> Sort: `name`, items.item_id  (actual time=297..297 rows=1000 loops=1)
+    -> Table scan on <temporary>  (actual time=296..296 rows=1000 loops=1)
+        -> Aggregate using temporary table  (actual time=296..296 rows=1000 loops=1)
+            -> Nested loop left join  (cost=160906 rows=210605) (actual time=67.6..207 rows=38635 loops=1)
+                -> Nested loop left join  (cost=130822 rows=210605) (actual time=67.6..190 rows=38635 loops=1)
+                    -> Nested loop inner join  (cost=57111 rows=33003) (actual time=67.6..158 rows=38635 loops=1)
+                        -> Nested loop inner join  (cost=45560 rows=33003) (actual time=67.6..125 rows=38635 loops=1)
+                            -> Filter: ((sales.sale_status = 0) and (cast(sales.sale_time as date) between '2026-06-01' and '2026-06-30') and ((sales.sale_type = 0) or (sales.sale_type = 1) or (sales.sale_type = 4)))  (cost=33480 rows=9023) (actual time=67.5..99.5 rows=12876 loops=1)
+                                -> Table scan on sales  (cost=33480 rows=332955) (actual time=0.0299..45 rows=333334 loops=1)
+                            -> Index lookup on sales_items using PRIMARY (sale_id=sales.sale_id)  (cost=0.973 rows=3.66) (actual time=0.00126..0.00177 rows=3 loops=12876)
+                        -> Single-row index lookup on items using PRIMARY (item_id=sales_items.item_id)  (cost=0.25 rows=1) (actual time=731e-6..752e-6 rows=1 loops=38635)
+                    -> Filter: ((sales_items_taxes.line = sales_items.line) and (sales_items_taxes.item_id = sales_items.item_id))  (cost=1.6 rows=6.38) (actual time=476e-6..731e-6 rows=1 loops=38635)
+                        -> Index lookup on sales_items_taxes using sale_id (sale_id=sales.sale_id)  (cost=1.6 rows=6.38) (actual time=233e-6..453e-6 rows=3.66 loops=38635)
+                -> Single-row index lookup on payments using PRIMARY (sale_id=sales.sale_id)  (cost=0.0428 rows=1) (actual time=286e-6..309e-6 rows=1 loops=38635)
+
+
+=== EXPLAIN ANALYZE, 2 same SQL, date range on sale_time
+-- filling ospos_sales_items_taxes_temp
+-> Table scan on <temporary>  (actual time=87.1..89.6 rows=41122 loops=1)
+    -> Aggregate using temporary table  (actual time=87.1..87.1 rows=41122 loops=1)
+        -> Nested loop inner join  (cost=75949 rows=24625) (actual time=0.0475..74.2 rows=41122 loops=1)
+            -> Nested loop inner join  (cost=28129 rows=77410) (actual time=0.0413..22.9 rows=41122 loops=1)
+                -> Filter: ((sales.sale_time >= TIMESTAMP'2026-06-01 00:00:00') and (sales.sale_time < TIMESTAMP'2026-07-01 00:00:00'))  (cost=5203 rows=25888) (actual time=0.0339..2.54 rows=13699 loops=1)
+                    -> Covering index range scan on sales using sale_time over ('2026-06-01 00:00:00' <= sale_time < '2026-07-01 00:00:00')  (cost=5203 rows=25888) (actual time=0.0331..1.36 rows=13699 loops=1)
+                -> Index lookup on sales_items_taxes using PRIMARY (sale_id=sales.sale_id)  (cost=0.587 rows=2.99) (actual time=959e-6..0.00131 rows=3 loops=13699)
+            -> Filter: (sales_items.line = sales_items_taxes.line)  (cost=0.3 rows=0.318) (actual time=862e-6..0.00114 rows=1 loops=41122)
+                -> Covering index lookup on sales_items using sale_id (sale_id=sales.sale_id)  (cost=0.3 rows=3.18) (actual time=686e-6..937e-6 rows=3.67 loops=41122)
+
+-- filling ospos_sales_payments_temp
+-> Group aggregate: sum(tmp_field), sum(tmp_field), sum(ospos_sales_payments.cash_refund), group_concat(tmp_field separator ', ')  (actual time=27.4..30.7 rows=12876 loops=1)
+    -> Sort: payments.sale_id  (actual time=27.4..28 rows=12876 loops=1)
+        -> Stream results  (cost=14264 rows=25888) (actual time=0.0524..25.4 rows=12876 loops=1)
+            -> Nested loop inner join  (cost=14264 rows=25888) (actual time=0.0459..21.2 rows=12876 loops=1)
+                -> Filter: ((sales.sale_time >= TIMESTAMP'2026-06-01 00:00:00') and (sales.sale_time < TIMESTAMP'2026-07-01 00:00:00'))  (cost=5203 rows=25888) (actual time=0.0349..2.52 rows=13699 loops=1)
+                    -> Covering index range scan on sales using sale_time over ('2026-06-01 00:00:00' <= sale_time < '2026-07-01 00:00:00')  (cost=5203 rows=25888) (actual time=0.034..1.32 rows=13699 loops=1)
+                -> Index lookup on payments using payment_sale (sale_id=sales.sale_id)  (cost=0.25 rows=1) (actual time=0.00111..0.00125 rows=0.94 loops=13699)
+
+-- the report
+-> Sort: `name`, items.item_id  (actual time=173..173 rows=1000 loops=1)
+    -> Table scan on <temporary>  (actual time=171..172 rows=1000 loops=1)
+        -> Aggregate using temporary table  (actual time=171..171 rows=1000 loops=1)
+            -> Nested loop left join  (cost=21559 rows=16375) (actual time=0.235..99.3 rows=38635 loops=1)
+                -> Nested loop left join  (cost=19220 rows=16375) (actual time=0.233..83.5 rows=38635 loops=1)
+                    -> Nested loop inner join  (cost=13489 rows=2566) (actual time=0.23..57.6 rows=38635 loops=1)
+                        -> Nested loop inner join  (cost=12591 rows=2566) (actual time=0.225..30.5 rows=38635 loops=1)
+                            -> Filter: ((sales.sale_status = 0) and ((sales.sale_type = 0) or (sales.sale_type = 1) or (sales.sale_type = 4)))  (cost=11650 rows=702) (actual time=0.219..9.64 rows=12876 loops=1)
+                                -> Index range scan on sales using sale_time over ('2026-06-01 00:00:00' <= sale_time < '2026-07-01 00:00:00'), with index condition: ((sales.sale_time >= TIMESTAMP'2026-06-01 00:00:00') and (sales.sale_time < TIMESTAMP'2026-07-01 00:00:00'))  (cost=11650 rows=25888) (actual time=0.219..8.66 rows=13699 loops=1)
+                            -> Index lookup on sales_items using PRIMARY (sale_id=sales.sale_id)  (cost=0.976 rows=3.66) (actual time=0.00105..0.00144 rows=3 loops=12876)
+                        -> Single-row index lookup on items using PRIMARY (item_id=sales_items.item_id)  (cost=0.25 rows=1) (actual time=583e-6..602e-6 rows=1 loops=38635)
+                    -> Filter: ((sales_items_taxes.line = sales_items.line) and (sales_items_taxes.item_id = sales_items.item_id))  (cost=1.6 rows=6.38) (actual time=362e-6..569e-6 rows=1 loops=38635)
+                        -> Index lookup on sales_items_taxes using sale_id (sale_id=sales.sale_id)  (cost=1.6 rows=6.38) (actual time=158e-6..329e-6 rows=3.66 loops=38635)
+                -> Single-row index lookup on payments using PRIMARY (sale_id=sales.sale_id)  (cost=0.0428 rows=1) (actual time=284e-6..305e-6 rows=1 loops=38635)
+
+
+=== EXPLAIN ANALYZE, 3 rewritten as one statement
+-- the report
+-> Nested loop left join  (cost=60250 rows=0) (actual time=194..195 rows=1000 loops=1)
+    -> Nested loop inner join  (cost=5570 rows=0) (actual time=87.5..88.1 rows=1000 loops=1)
+        -> Sort: i.`name`, i.item_id  (cost=102 rows=1000) (actual time=0.775..0.825 rows=1000 loops=1)
+            -> Table scan on i  (cost=102 rows=1000) (actual time=0.0131..0.188 rows=1000 loops=1)
+        -> Index lookup on t using <auto_key0> (item_id=i.item_id)  (cost=0.25..5.47 rows=21.9) (actual time=0.087..0.0872 rows=1 loops=1000)
+            -> Materialize  (cost=0..0 rows=0) (actual time=86.7..86.7 rows=1000 loops=1)
+                -> Table scan on <temporary>  (actual time=86.5..86.5 rows=1000 loops=1)
+                    -> Aggregate using temporary table  (actual time=86.5..86.5 rows=1000 loops=1)
+                        -> Nested loop left join  (cost=18160 rows=0) (actual time=27.6..66.3 rows=38635 loops=1)
+                            -> Nested loop inner join  (cost=12692 rows=2841) (actual time=0.34..29.4 rows=38635 loops=1)
+                                -> Filter: ((s.sale_status = 0) and (s.sale_type in (0,1,4)))  (cost=11650 rows=777) (actual time=0.331..9.4 rows=12876 loops=1)
+                                    -> Index range scan on s using sale_time over ('2026-06-01 00:00:00' <= sale_time < '2026-07-01 00:00:00'), with index condition: ((s.sale_time >= TIMESTAMP'2026-06-01 00:00:00') and (s.sale_time < <cache>(('2026-06-30' + interval 1 day))))  (cost=11650 rows=25888) (actual time=0.329..8.55 rows=13699 loops=1)
+                                -> Index lookup on li using PRIMARY (sale_id=s.sale_id)  (cost=0.976 rows=3.66) (actual time=0.001..0.00137 rows=3 loops=12876)
+                            -> Index lookup on a using <auto_key0> (sale_id=s.sale_id)  (cost=0.25..1.93 rows=7.7) (actual time=855e-6..855e-6 rows=0 loops=38635)
+                                -> Materialize  (cost=0..0 rows=0) (actual time=27.3..27.3 rows=0 loops=1)
+                                    -> Table scan on <temporary>  (actual time=27.3..27.3 rows=0 loops=1)
+                                        -> Aggregate using temporary table  (actual time=27.3..27.3 rows=0 loops=1)
+                                            -> Nested loop inner join  (cost=11922 rows=77.7) (actual time=27.3..27.3 rows=0 loops=1)
+                                                -> Filter: ((s.sale_status = 0) and (s.sale_type in (0,1,4)))  (cost=11650 rows=777) (actual time=0.208..8.92 rows=12876 loops=1)
+                                                    -> Index range scan on s using sale_time over ('2026-06-01 00:00:00' <= sale_time < '2026-07-01 00:00:00'), with index condition: ((s.sale_time >= TIMESTAMP'2026-06-01 00:00:00') and (s.sale_time < <cache>(('2026-06-30' + interval 1 day))))  (cost=11650 rows=25888) (actual time=0.207..8.17 rows=13699 loops=1)
+                                                -> Filter: (p.cash_adjustment = 1)  (cost=0.25 rows=0.1) (actual time=0.00136..0.00136 rows=0 loops=12876)
+                                                    -> Index lookup on p using payment_sale (sale_id=s.sale_id)  (cost=0.25 rows=1) (actual time=0.00111..0.00125 rows=1 loops=12876)
+    -> Index lookup on x using <auto_key0> (item_id=i.item_id)  (cost=0.25..2.5 rows=10) (actual time=0.106..0.106 rows=1 loops=1000)
+        -> Materialize  (cost=0..0 rows=0) (actual time=106..106 rows=1000 loops=1)
+            -> Table scan on <temporary>  (actual time=106..106 rows=1000 loops=1)
+                -> Aggregate using temporary table  (actual time=106..106 rows=1000 loops=1)
+                    -> Nested loop inner join  (cost=13139 rows=2471) (actual time=0.233..97.6 rows=38635 loops=1)
+                        -> Nested loop inner join  (cost=12140 rows=2471) (actual time=0.22..24.7 rows=38635 loops=1)
+                            -> Filter: ((s.sale_status = 0) and (s.sale_type in (0,1,4)))  (cost=11650 rows=777) (actual time=0.215..9.14 rows=12876 loops=1)
+                                -> Index range scan on s using sale_time over ('2026-06-01 00:00:00' <= sale_time < '2026-07-01 00:00:00'), with index condition: ((s.sale_time >= TIMESTAMP'2026-06-01 00:00:00') and (s.sale_time < <cache>(('2026-06-30' + interval 1 day))))  (cost=11650 rows=25888) (actual time=0.215..8.22 rows=13699 loops=1)
+                            -> Covering index lookup on li using sale_id (sale_id=s.sale_id)  (cost=0.313 rows=3.18) (actual time=746e-6..0.00102 rows=3 loops=12876)
+                        -> Index lookup on tx using sale_id (sale_id=s.sale_id, item_id=li.item_id, line=li.line)  (cost=0.304 rows=1) (actual time=0.00162..0.00178 rows=1 loops=38635)
+
+
+=== EXPLAIN ANALYZE, 4 plus index (sale_status, sale_time, sale_type)
+-- the report
+-> Nested loop left join  (cost=1.54e+6 rows=0) (actual time=180..181 rows=1000 loops=1)
+    -> Nested loop inner join  (cost=65235 rows=0) (actual time=72.6..73.3 rows=1000 loops=1)
+        -> Sort: i.`name`, i.item_id  (cost=102 rows=1000) (actual time=0.506..0.577 rows=1000 loops=1)
+            -> Table scan on i  (cost=102 rows=1000) (actual time=0.0121..0.12 rows=1000 loops=1)
+        -> Index lookup on t using <auto_key0> (item_id=i.item_id)  (cost=0.25..65.2 rows=261) (actual time=0.0724..0.0726 rows=1 loops=1000)
+            -> Materialize  (cost=0..0 rows=0) (actual time=72.1..72.1 rows=1000 loops=1)
+                -> Table scan on <temporary>  (actual time=71.8..71.9 rows=1000 loops=1)
+                    -> Aggregate using temporary table  (actual time=71.8..71.8 rows=1000 loops=1)
+                        -> Nested loop left join  (cost=79446 rows=0) (actual time=21.2..52.4 rows=38635 loops=1)
+                            -> Nested loop inner join  (cost=14313 rows=26016) (actual time=0.0324..22 rows=38635 loops=1)
+                                -> Filter: ((s.sale_status = 0) and (s.sale_type in (0,1,4)) and (s.sale_time >= TIMESTAMP'2026-06-01 00:00:00') and (s.sale_time < <cache>(('2026-06-30' + interval 1 day))))  (cost=4772 rows=7113) (actual time=0.0275..3.06 rows=12876 loops=1)
+                                    -> Covering index range scan on s using ops_sales_status_time over (sale_status = 0 AND '2026-06-01 00:00:00' <= sale_time <= '2026-07-01 00:00:00' AND 0 <= sale_type)  (cost=4772 rows=23710) (actual time=0.0258..1.51 rows=12876 loops=1)
+                                -> Index lookup on li using PRIMARY (sale_id=s.sale_id)  (cost=0.976 rows=3.66) (actual time=944e-6..0.00129 rows=3 loops=12876)
+                            -> Index lookup on a using <auto_key0> (sale_id=s.sale_id)  (cost=0.25..2.5 rows=10) (actual time=694e-6..694e-6 rows=0 loops=38635)
+                                -> Materialize  (cost=0..0 rows=0) (actual time=21.1..21.1 rows=0 loops=1)
+                                    -> Table scan on <temporary>  (actual time=21.1..21.1 rows=0 loops=1)
+                                        -> Aggregate using temporary table  (actual time=21.1..21.1 rows=0 loops=1)
+                                            -> Nested loop inner join  (cost=7478 rows=711) (actual time=21.1..21.1 rows=0 loops=1)
+                                                -> Filter: ((s.sale_status = 0) and (s.sale_type in (0,1,4)) and (s.sale_time >= TIMESTAMP'2026-06-01 00:00:00') and (s.sale_time < <cache>(('2026-06-30' + interval 1 day))))  (cost=4772 rows=7113) (actual time=0.026..2.88 rows=12876 loops=1)
+                                                    -> Covering index range scan on s using ops_sales_status_time over (sale_status = 0 AND '2026-06-01 00:00:00' <= sale_time <= '2026-07-01 00:00:00' AND 0 <= sale_type)  (cost=4772 rows=23710) (actual time=0.0256..1.5 rows=12876 loops=1)
+                                                -> Filter: (p.cash_adjustment = 1)  (cost=0.28 rows=0.1) (actual time=0.00134..0.00134 rows=0 loops=12876)
+                                                    -> Index lookup on p using payment_sale (sale_id=s.sale_id)  (cost=0.28 rows=1) (actual time=0.0011..0.00124 rows=1 loops=12876)
+    -> Index lookup on x using <auto_key0> (item_id=i.item_id)  (cost=0.25..5.66 rows=22.6) (actual time=0.108..0.108 rows=1 loops=1000)
+        -> Materialize  (cost=0..0 rows=0) (actual time=108..108 rows=1000 loops=1)
+            -> Table scan on <temporary>  (actual time=107..107 rows=1000 loops=1)
+                -> Aggregate using temporary table  (actual time=107..107 rows=1000 loops=1)
+                    -> Nested loop inner join  (cost=19774 rows=22627) (actual time=0.058..98.3 rows=38635 loops=1)
+                        -> Nested loop inner join  (cost=9595 rows=22627) (actual time=0.0496..20 rows=38635 loops=1)
+                            -> Filter: ((s.sale_status = 0) and (s.sale_type in (0,1,4)) and (s.sale_time >= TIMESTAMP'2026-06-01 00:00:00') and (s.sale_time < <cache>(('2026-06-30' + interval 1 day))))  (cost=4772 rows=7113) (actual time=0.0446..3.69 rows=12876 loops=1)
+                                -> Covering index range scan on s using ops_sales_status_time over (sale_status = 0 AND '2026-06-01 00:00:00' <= sale_time <= '2026-07-01 00:00:00' AND 0 <= sale_type)  (cost=4772 rows=23710) (actual time=0.0432..1.75 rows=12876 loops=1)
+                            -> Covering index lookup on li using sale_id (sale_id=s.sale_id)  (cost=0.36 rows=3.18) (actual time=788e-6..0.00107 rows=3 loops=12876)
+                        -> Index lookup on tx using sale_id (sale_id=s.sale_id, item_id=li.item_id, line=li.line)  (cost=0.35 rows=1) (actual time=0.00174..0.00191 rows=1 loops=38635)
+

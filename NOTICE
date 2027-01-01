@@ -11,6 +11,9 @@ the application's own default reference rows, with secret-looking empty settings
 customer, employee or sale data, since the upstream project ships none). `docs/assessment.md` quotes
 short code fragments and cites file paths from that project's source under the same licence.
 
+`mysql-ops/sql/report_before.sql` holds the report statements that project's `application/models/reports/Summary_report.php`
+and `Summary_items.php` build at run time, written out as plain SQL so they can be timed.
+
 No other source code from opensourcepos/opensourcepos is vendored into this repository. The rest of this
 repository (the tillcarry migration tool, its tests, the assessment prose, and the seeded invented data)
 is original work, licensed under this repository's own MIT LICENSE.
