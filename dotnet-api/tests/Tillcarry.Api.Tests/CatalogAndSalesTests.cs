@@ -11,11 +11,12 @@ public static class Recount
 
     public static decimal Line(decimal quantity, decimal price, decimal discount, short type)
     {
-        var amount = quantity * price;
-        if (type == 0) amount *= 1m - discount / 100m;
-        if (type == 1) amount -= discount;
-        return Math.Round(amount, 2, MidpointRounding.AwayFromZero);
+        // The till's rule: a percent of the line, or a fixed amount for each unit, rounded to the cent before it comes off.
+        var off = type == 0 ? quantity * price * discount / 100m : quantity * discount;
+        return Cent(quantity * price - Cent(off));
     }
+
+    private static decimal Cent(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
 
     public static async Task<Dictionary<int, SaleTotals>> SalesAsync(int[] saleIds)
     {

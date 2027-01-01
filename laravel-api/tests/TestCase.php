@@ -41,16 +41,25 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * One line's total worked out in PHP in whole cents with exact decimal arithmetic (bcmath), the
-     * second way of getting the same number. Half a cent rounds away from zero, as PostgreSQL's ROUND does.
+     * second way of getting the same number. The discount is worked out first and rounded to the cent, a
+     * fixed one once for each unit, as the till does. Half a cent rounds away from zero, as PostgreSQL's
+     * ROUND does.
      */
     protected function lineCents(object $l): int
     {
         $gross = bcmul((string) $l->quantity_purchased, (string) $l->item_unit_price, 8);
-        $net = ((int) $l->discount_type === 0)
-            ? bcmul($gross, bcsub('1', bcdiv((string) $l->discount, '100', 8), 8), 16)
-            : bcsub($gross, (string) $l->discount, 16);
-        $half = bccomp($net, '0', 16) < 0 ? '-0.005' : '0.005';
+        $offPerUnit = ((int) $l->discount_type === 0)
+            ? bcdiv(bcmul((string) $l->item_unit_price, (string) $l->discount, 8), '100', 8)
+            : (string) $l->discount;
+        $off = $this->toCent(bcmul((string) $l->quantity_purchased, $offPerUnit, 16));
 
-        return (int) bcmul(bcadd(bcadd($net, $half, 16), '0', 2), '100', 0);
+        return (int) bcmul($this->toCent(bcsub($gross, $off, 16)), '100', 0);
+    }
+
+    private function toCent(string $amount): string
+    {
+        $half = bccomp($amount, '0', 16) < 0 ? '-0.005' : '0.005';
+
+        return bcadd(bcadd($amount, $half, 16), '0', 2);
     }
 }

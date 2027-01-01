@@ -8,8 +8,9 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Money is summed by the database on exact decimals and travels as a string, never a float.
- * discount_type 0 is a percent off the line and 1 a fixed amount off the line (the till's own
- * convention, read from its schema and data).
+ * The line rule is the till's own (OSPOS 3.3.9, Sale_lib::get_item_discount): discount_type 0 is a
+ * percent off the line and 1 a fixed amount off each unit, and the discount is rounded to the cent
+ * before it comes off.
  */
 class SalesMath
 {
@@ -22,9 +23,9 @@ class SalesMath
     /** The expression for one line's total; $t is the table name or alias the line rows come from. */
     public static function lineTotalSql(string $t = self::LINES): string
     {
-        return "ROUND(({$t}.quantity_purchased * {$t}.item_unit_price"
-            ." * CASE WHEN {$t}.discount_type = 0 THEN (1 - {$t}.discount / 100) ELSE 1 END)"
-            ." - CASE WHEN {$t}.discount_type = 1 THEN {$t}.discount ELSE 0 END, 2)";
+        return "ROUND({$t}.quantity_purchased * {$t}.item_unit_price"
+            ." - ROUND({$t}.quantity_purchased"
+            ." * CASE WHEN {$t}.discount_type = 0 THEN {$t}.item_unit_price * {$t}.discount / 100 ELSE {$t}.discount END, 2), 2)";
     }
 
     /** A correlated sub-select: the total of one sale's lines, for the outer sale row $s. */

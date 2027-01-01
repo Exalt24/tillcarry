@@ -3,10 +3,11 @@ using System.Globalization;
 namespace Tillcarry.Api.Domain;
 
 /// <summary>
-/// Money is a decimal from the database column to the JSON string, never a double. The till's own
-/// rule is read from its schema and data: discount_type 0 is a percent off the line, 1 is a fixed
-/// amount off the line, and a line total is rounded to the cent, half away from zero (what
-/// PostgreSQL's ROUND does, which is not what Math.Round does by default).
+/// Money is a decimal from the database column to the JSON string, never a double. The line rule is
+/// the till's own (OSPOS 3.3.9, Sale_lib::get_item_discount): discount_type 0 is a percent off the
+/// line, 1 is a fixed amount off each unit, and the discount is rounded to the cent before it comes
+/// off. Rounding is half away from zero (what PostgreSQL's ROUND does, which is not what Math.Round
+/// does by default).
 /// </summary>
 public static class Money
 {
@@ -17,8 +18,8 @@ public static class Money
 
     public static decimal LineTotal(decimal quantity, decimal unitPrice, decimal discount, short discountType)
     {
-        var gross = quantity * unitPrice * (discountType == PercentDiscount ? 1m - discount / 100m : 1m);
-        return Round(gross - (discountType == FixedDiscount ? discount : 0m));
+        var offPerUnit = discountType == PercentDiscount ? unitPrice * discount / 100m : discount;
+        return Round(quantity * unitPrice - Round(quantity * offPerUnit));
     }
 
     /// <summary>A decimal as the exact string the API sends, so no client ever parses a float.</summary>

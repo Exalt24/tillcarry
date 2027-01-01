@@ -10,11 +10,14 @@ public static class SalesSql
     public const string Lines = "ospos.ospos_sales_items";
     public const string Payments = "ospos.ospos_sales_payments";
 
-    /// <summary>One line's total, rounded to the cent. discount_type 0 is a percent, 1 a fixed amount.</summary>
+    /// <summary>
+    /// One line's total. discount_type 0 is a percent off the line, 1 a fixed amount off each unit;
+    /// the discount is rounded to the cent before it comes off (the same rule as Money.LineTotal).
+    /// </summary>
     public static string LineTotal(string t) =>
-        $"ROUND(({t}.quantity_purchased * {t}.item_unit_price"
-        + $" * CASE WHEN {t}.discount_type = 0 THEN (1 - {t}.discount / 100) ELSE 1 END)"
-        + $" - CASE WHEN {t}.discount_type = 1 THEN {t}.discount ELSE 0 END, 2)";
+        $"ROUND({t}.quantity_purchased * {t}.item_unit_price"
+        + $" - ROUND({t}.quantity_purchased"
+        + $" * CASE WHEN {t}.discount_type = 0 THEN {t}.item_unit_price * {t}.discount / 100 ELSE {t}.discount END, 2), 2)";
 
     public static string SaleTotal(string s) =>
         $"(SELECT COALESCE(SUM({LineTotal("li")}), 0) FROM {Lines} li WHERE li.sale_id = {s}.sale_id)";

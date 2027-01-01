@@ -21,7 +21,7 @@ A captured run against the container (tokens for both roles, a refused request, 
 | `GET /api/reports/daily-sales?from&to` | manager | Sales count, revenue and paid amount per day, from one SQL query. |
 | `POST /api/exports`, `GET /api/exports/{id}` | manager | Queues the daily sales CSV. A manager can only read their own exports. |
 
-Money is a `decimal` from the column to the response and is sent as a string, never a float. `discount_type` 0 is read as a percent off the line and 1 as a fixed amount, which is how the seeded till data uses it. A line total is rounded to the cent, half away from zero, which is what PostgreSQL's `ROUND` does and what `Math.Round` does not do by default. `total` is the sum of line totals before tax; `paid` is payments minus cash refunds, so it includes tax. A test checks that a reflection scan finds no `double` or `float` property in the models or responses.
+Money is a `decimal` from the column to the response and is sent as a string, never a float. `discount_type` 0 is a percent off the line and 1 a fixed amount off each unit, and the discount is rounded to the cent before it comes off, as the till's own `Sale_lib::get_item_discount` does. A line total is rounded to the cent, half away from zero, which is what PostgreSQL's `ROUND` does and what `Math.Round` does not do by default. `total` is the sum of line totals before tax; `paid` is payments minus cash refunds, so it includes tax. A test checks that a reflection scan finds no `double` or `float` property in the models or responses.
 
 ## Auth and the role rule
 
@@ -37,7 +37,7 @@ Needs Docker and the .NET 10 SDK. From the repository root:
 docker compose up -d --wait                         # MySQL and PostgreSQL
 tillcarry seed && tillcarry migrate                 # the till data the API reads (see the root README)
 cd dotnet-api
-dotnet test                                         # 81 tests against that PostgreSQL
+dotnet test                                         # 89 tests against that PostgreSQL
 dotnet run --project src/Tillcarry.Api              # http://localhost:5000 (the port is printed at start up)
 ```
 
@@ -58,17 +58,17 @@ This differs from the Laravel part on purpose: the queue is in the API process, 
 
 ## Tests
 
-81 tests, 34 unit and 47 integration, in `tests/Tillcarry.Api.Tests`. The integration tests start the real application with `WebApplicationFactory` against the PostgreSQL stack with the migrated data in it. They only write to the API's own tables, and they clean those up.
+89 tests, 38 unit and 51 integration, in `tests/Tillcarry.Api.Tests`. The integration tests start the real application with `WebApplicationFactory` against the PostgreSQL stack with the migrated data in it. They write to the API's own tables and, for the discount tests, add one sale to the till tables; they remove both.
 
 - **Authentication.** Wrong password and unknown email give the same answer. A revoked token and an expired token stop working. Only the hash of a token is stored. The sign-in route answers 429 after five tries.
 - **Authorization both ways.** A cashier gets 403 on the report and the export and a manager gets 200 and 202 on the same routes. A cashier never sees `cost_price` and a manager does. One manager cannot read another manager's export.
-- **Numbers.** Every sale total on a page of 100, and every day of the September report, is recounted a second way from the raw rows with plain decimal arithmetic and must match to the cent. The sale list (summed by PostgreSQL) and the sale detail (summed in C# with `Money.LineTotal`) must agree on 150 sales. Unit tests pin the half-away-from-zero rule, a percent and a fixed discount, and fractional quantities.
+- **Numbers.** Every sale total on a page of 100, and every day of the September report, is recounted a second way from the raw rows with plain decimal arithmetic and must match to the cent. The sale list (summed by PostgreSQL) and the sale detail (summed in C# with `Money.LineTotal`) must agree on 150 sales. Unit tests pin the half-away-from-zero rule, a percent and a fixed discount, and fractional quantities. The seeded data has no fixed discounts, so the integration tests add a sale that does and check the list, the detail and the daily report against totals worked out by hand from the till's rule.
 - **Queries.** The sale list issues the same number of queries for 5 rows or 100, and one sale with five lines costs the same as one with a single line, with every item name loaded.
 - **Search and paging.** The category and name filters give the same counts as plain SQL. A typed `%` or `_` matches literally, so it finds nothing. A page size of 0 or 101 is a 422. Deleted items are never listed and suspended or cancelled sales are never counted.
 - **Export.** A 202 first, then the worker finishes and the CSV matches the report row for row. A redelivered job leaves the file alone. A job that cannot write ends as `failed` with a reason. A restart finishes an export left queued.
 - **The till data is read only.** Saving a change to a till entity throws, and the test runs inside a transaction that is rolled back so even a broken guard cannot change the data.
 
-`python tests/mutation_check.py` breaks the code one guard at a time and requires the suite to fail each time. The 18 broken versions are: a cashier token reaching the report, a cashier given the manager abilities, the cost price sent to every token, any manager reading any export, a line total rounded half to even, the SQL line total rounded to a whole unit, a percent discount read as something else in SQL and in C#, a typed percent sign left unescaped, a redelivered export rewritten, suspended sales counted, the sign-in rate limit removed, deleted items listed, item names not loaded, the till data made writable, a token stored as itself, an expired token accepted and the export length limit removed. 18 of 18 were caught, run as two slices of nine; the output is in `docs/dotnet-api-test-run.txt`. The money rounding guard and the role rule are among them: deleting `MidpointRounding.AwayFromZero` fails the rounding tests, and giving a cashier the manager abilities fails the role tests. CI runs the build, the tests and this check in `.github/workflows/dotnet-api.yml` on `ubuntu-latest` only.
+`python tests/mutation_check.py` breaks the code one guard at a time and requires the suite to fail each time. The 22 broken versions are: a cashier token reaching the report, a cashier given the manager abilities, the cost price sent to every token, any manager reading any export, a line total rounded half to even, the SQL line total rounded to a whole unit, a percent discount read as something else in SQL and in C#, a fixed discount taken once per line in SQL and in C#, a discount not rounded before it comes off in SQL and in C#, a typed percent sign left unescaped, a redelivered export rewritten, suspended sales counted, the sign-in rate limit removed, deleted items listed, item names not loaded, the till data made writable, a token stored as itself, an expired token accepted and the export length limit removed. 22 of 22 were caught, run as two slices of eleven; the output is in `docs/dotnet-api-test-run.txt`. The money rounding guard and the role rule are among them: deleting `MidpointRounding.AwayFromZero` fails the rounding tests, and giving a cashier the manager abilities fails the role tests. CI runs the build, the tests and this check in `.github/workflows/dotnet-api.yml` on `ubuntu-latest` only.
 
 ## What was hard
 
@@ -76,4 +76,4 @@ Two things. The first is rounding. .NET's `Math.Round` goes to the even neighbou
 
 ## Limits
 
-Read-only over the till data, on invented sample data, with no web front end. The queue is in-process. The abilities are a small fixed set per role. There are no admin screens, no refresh tokens, no hosted deployment, and the `discount_type` 1 (fixed) branch is covered by unit tests only because the seeded data has no fixed discounts. It was built and tested on SDK 10.0.405 with the target `net10.0`.
+Read-only over the till data, on invented sample data, with no web front end. The queue is in-process. The abilities are a small fixed set per role. There are no admin screens, no refresh tokens, and no hosted deployment. It was built and tested on SDK 10.0.405 with the target `net10.0`.

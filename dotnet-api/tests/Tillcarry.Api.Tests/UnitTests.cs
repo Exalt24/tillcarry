@@ -27,9 +27,19 @@ public class MoneyTests
         Assert.Equal(224.59m, Money.LineTotal(3m, 83.18m, 10m, Money.PercentDiscount));
     }
 
+    [Theory]
+    [InlineData("3", "83.18", "10", "219.54")]    // 10.00 off each of three
+    [InlineData("1", "83.18", "10", "73.18")]
+    [InlineData("0.5", "10.01", "0.25", "4.88")]  // 0.125 off, taken as 0.13 before it comes off
+    [InlineData("-2", "5.00", "1.00", "-8.00")]   // a return gives back what was paid
+    public void A_fixed_discount_comes_off_each_unit(string quantity, string price, string discount, string expected) =>
+        Assert.Equal(decimal.Parse(expected), Money.LineTotal(
+            decimal.Parse(quantity), decimal.Parse(price), decimal.Parse(discount), Money.FixedDiscount));
+
     [Fact]
-    public void A_fixed_discount_comes_off_the_line_by_amount() =>
-        Assert.Equal(239.54m, Money.LineTotal(3m, 83.18m, 10m, Money.FixedDiscount));
+    public void A_percent_discount_is_rounded_to_the_cent_before_it_comes_off() =>
+        // 10 percent of 83.15 is 8.315, which the till takes off as 8.32
+        Assert.Equal(74.83m, Money.LineTotal(1m, 83.15m, 10m, Money.PercentDiscount));
 
     [Fact]
     public void No_discount_is_quantity_times_price() =>
