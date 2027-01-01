@@ -33,7 +33,7 @@ The files use the `mysql` client's `DELIMITER` syntax, and CI loads `01` to `06`
 
 ## The slow report
 
-The till's "Items summary" report, as OSPOS 3.3.9 builds it with default settings (`sql/report_before.sql`): two temporary tables and a final query, each filtering on `DATE(sale_time)`. Measured for one month on 999,602 sale lines and 333,334 sales.
+The till's "Items summary" report, as OSPOS 3.3.9 builds it with default settings (`sql/report_before.sql`): two temporary tables and a final query, each filtering on `DATE(sale_time)`. I wrote the SQL out by hand from the PHP that builds it and timed it in MySQL; the PHP application was not run for the timing. Measured for one month on 999,602 sale lines and 333,334 sales.
 
 | Step | Time | Change |
 | --- | --- | --- |
