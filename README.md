@@ -20,7 +20,7 @@ A sixth part, `suitecrm/`, is a small plain PHP client for the SuiteCRM V8 JSON:
 
 A seventh part, `receipt-print/`, is a Windows Python receipt station for a till: ESC/POS over the Windows spooler, a SQLite log written before each print, double press protection, a cancelled job when the printer does not take it (so it cannot print later), a backup printer, a PIN for reprints, and keyboard or Elgato Stream Deck buttons. It was driven against a test printer on the same PC, not a physical one. It is described in [receipt-print/README.md](receipt-print/README.md).
 
-An eighth part, `mysql-ops/`, is a MySQL 8.4 database layer over the same till schema: stored functions, views, procedures (daily close, reorder report, data repair), triggers for price audit and stock movement, a nightly event, CSV export, and the till's own item sales report made fast on a generated million sale lines, with `EXPLAIN ANALYZE` before and after. It is described in [mysql-ops/README.md](mysql-ops/README.md).
+An eighth part, `mysql-ops/`, is a MySQL 8.4 database layer over the same till schema: stored functions, views, procedures (daily close, reorder report, data repair), triggers for price audit and stock movement, a nightly event, CSV export, and the till's own item sales report made fast on a generated million sale lines, with `EXPLAIN ANALYZE` before and after. A Tableau workbook in `mysql-ops/tableau/` puts sales by month, top items, categories and the reorder list on one dashboard, from a Hyper extract of the reporting views. It is described in [mysql-ops/README.md](mysql-ops/README.md).
 
 ## The two parts
 

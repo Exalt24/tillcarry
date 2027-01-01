@@ -49,6 +49,10 @@ jobs:
         run: python mysql-ops/bench.py --sales 5000 --out out/bench.txt
       - name: CSV export
         run: python mysql-ops/export_report.py --day 2026-12-30
+      - name: Tableau workbook fields exist in the extract (Hyper API, no Tableau)
+        run: |
+          pip install -r mysql-ops/tableau/requirements.txt
+          python -m pytest -q mysql-ops/tableau
       - name: The SQL files load with the mysql client
         run: |
           export MYSQL_PWD=ci-only

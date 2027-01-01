@@ -25,6 +25,22 @@ JOIN ospos_sales_items li ON li.sale_id = s.sale_id
 WHERE s.sale_status = 0
 GROUP BY DATE(s.sale_time);
 
+-- Completed sales by month and item, the grain a dashboard ranks items and categories on.
+CREATE VIEW v_item_monthly_sales AS
+SELECT
+  CAST(DATE_FORMAT(s.sale_time, '%Y-%m-01') AS DATE) AS sale_month,
+  i.item_id,
+  i.name,
+  i.category,
+  SUM(li.quantity_purchased) AS quantity,
+  SUM(fn_line_total(li.quantity_purchased, li.item_unit_price, li.discount, li.discount_type)) AS net_revenue,
+  SUM(ROUND(li.quantity_purchased * li.item_cost_price, 2)) AS cost
+FROM ospos_sales s
+JOIN ospos_sales_items li ON li.sale_id = s.sale_id
+JOIN ospos_items i ON i.item_id = li.item_id
+WHERE s.sale_status = 0
+GROUP BY sale_month, i.item_id, i.name, i.category;
+
 CREATE VIEW v_stock_status AS
 SELECT
   i.item_id,

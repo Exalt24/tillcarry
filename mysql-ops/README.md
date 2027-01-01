@@ -23,7 +23,7 @@ python mysql-ops/export_report.py                             # yesterday's clos
 | --- | --- |
 | `sql/01_tables.sql` | `ops_` tables: price audit, daily close, repair findings. The till's tables are not altered. |
 | `sql/02_functions.sql` | `fn_line_total`, `fn_sale_total`, `fn_stock_on_hand` |
-| `sql/03_views.sql` | `v_sale_totals`, `v_daily_sales`, `v_stock_status` |
+| `sql/03_views.sql` | `v_sale_totals`, `v_daily_sales`, `v_item_monthly_sales`, `v_stock_status` |
 | `sql/04_procedures.sql` | `sp_daily_close`, `sp_reorder_report`, `sp_item_summary_report`, `sp_repair_data` |
 | `sql/05_triggers.sql` | price change audit; stock movement when a sale line is added, changed or removed, and when a sale is completed or cancelled |
 | `sql/06_events.sql` | `ev_daily_close`, which closes yesterday at 00:10 UTC |
@@ -68,6 +68,34 @@ The other jobs on the same data, one run each: `sp_daily_close` 14 ms, `sp_reord
 | a sale's tax total differs from its line taxes by a cent or more | rewrite the total; reported only when the tax is split over several total rows |
 
 The test plants one of each, checks that a report-only run changes nothing, repairs, and checks that a second run finds nothing.
+
+## Tableau dashboard
+
+`tableau/till.twbx` is a Tableau workbook over the same generated sample data, about a million sale lines. The data travels inside it as a Hyper extract, so it opens in the free Tableau Public without a database. This is the dashboard as Tableau Public 2025.1 draws it:
+
+![Till overview dashboard in Tableau Public, built from generated sample data](tableau/dashboard.png)
+
+| Sheet | What it shows | Rows come from |
+| --- | --- | --- |
+| Totals | net revenue, cost, margin, margin %, number of sales | `v_daily_sales`; margin and margin % are Tableau calculated fields |
+| Sales by month | net revenue per month | `v_daily_sales` |
+| Top items | the ten items with the most net revenue | `v_item_monthly_sales` |
+| Categories | net revenue by category | `v_item_monthly_sales` |
+| Reorder list | what to order for location `stock`, lowest days of cover first, from 30 days of sales and 14 days of cover | `sp_reorder_report` |
+
+The totals on screen (313,359 completed sales, 66,406,271.57 net revenue, 47,617,698.45 cost) equal the same sums taken straight from `ospos_sales` and `ospos_sales_items`, without the views or the stored functions.
+
+To rebuild it:
+
+```bash
+docker compose -f mysql-ops/docker-compose.yml up -d --wait
+pip install -e ".[dev]" -r mysql-ops/tableau/requirements.txt
+python mysql-ops/opslib.py                    # about a million sale lines
+python mysql-ops/tableau/export_extract.py    # writes mysql-ops/tableau/till.twbx
+python -m pytest -q mysql-ops/tableau         # every field the workbook names exists in the extract
+```
+
+`tableau/till.twb` is the workbook itself, as XML; `export_extract.py` packs it with the extract, so run the export again after changing it. The test reads the field names out of the workbook and checks them against the extract with the Hyper API, so CI needs no Tableau. Like `mysql-ops/tests`, it refills the `tillops` database with a small dataset.
 
 ## Rules the code follows
 
