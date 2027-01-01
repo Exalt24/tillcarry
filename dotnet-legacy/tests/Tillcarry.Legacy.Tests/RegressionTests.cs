@@ -87,8 +87,8 @@ namespace Tillcarry.Legacy.Tests
                         foreach (var i in db.SaleItems.AsNoTracking().Where(x => x.SaleId == id).ToList())
                         {
                             var gross = i.Quantity * i.UnitPrice;
-                            var net = i.DiscountType == 0 ? gross - gross * i.Discount / 100m : gross - i.Discount;
-                            total += Math.Round(net, 2, MidpointRounding.AwayFromZero);
+                            var off = i.DiscountType == 0 ? gross * i.Discount / 100m : i.Discount * i.Quantity;
+                            total += Math.Round(gross - Math.Round(off, 2, MidpointRounding.AwayFromZero), 2, MidpointRounding.AwayFromZero);
                         }
                         var paid = db.Payments.AsNoTracking().Where(p => p.SaleId == id).ToList().Sum(p => p.Kind == 1 ? -p.Amount : p.Amount);
                         Assert.Equal(total, (decimal)row["total"]);
@@ -106,11 +106,38 @@ namespace Tillcarry.Legacy.Tests
         [InlineData("3", "0.835", "0", 0, "2.51")]
         [InlineData("2", "1.25", "50", 0, "1.25")]
         [InlineData("1", "1.005", "0", 1, "1.01")]
-        [InlineData("1", "1.50", "0.255", 1, "1.25")]
+        [InlineData("1", "1.50", "0.255", 1, "1.24")]
         public void A_halfway_line_total_goes_away_from_zero(string qty, string price, string discount, int type, string expected)
         {
             var line = new SaleItem { Quantity = decimal.Parse(qty), UnitPrice = decimal.Parse(price), Discount = decimal.Parse(discount), DiscountType = type };
             Assert.Equal(decimal.Parse(expected), Money.LineTotal(line));
+        }
+
+        // The till's discount rule (OSPOS 3.3.9, Sale_lib::get_item_discount): a fixed discount comes off each unit, and the discount is rounded to the cent first.
+        [Theory]
+        [InlineData("3", "83.18", "10", 1, "219.54")]
+        [InlineData("0.5", "10.01", "0.25", 1, "4.88")]
+        [InlineData("1", "83.15", "10", 0, "74.83")]
+        [InlineData("-2", "5.00", "1.00", 1, "-8.00")]
+        public void A_discount_comes_off_as_the_till_takes_it_off(string qty, string price, string discount, int type, string expected)
+        {
+            var line = new SaleItem { Quantity = decimal.Parse(qty), UnitPrice = decimal.Parse(price), Discount = decimal.Parse(discount), DiscountType = type };
+            Assert.Equal(decimal.Parse(expected), Money.LineTotal(line));
+        }
+
+        // The seeded sale 1 has a fixed discount of 0.50 on a line of three, so 1.50 comes off it, in the list and on the detail page.
+        [Fact]
+        public async Task A_seeded_sale_takes_its_fixed_discount_off_each_unit()
+        {
+            using (var app = new App())
+            {
+                var client = app.CreateClient();
+                var listed = JArray.Parse(await client.GetStringAsync("/api/sales")).Single(r => (int)r["id"] == 1);
+                var detail = JObject.Parse(await client.GetStringAsync("/api/sales/1"));
+                // 1.5 x 0.50 = 0.75, then 2 x 0.75 less 10 percent = 1.35, then 3 x (1.00 - 0.50) = 1.50
+                Assert.Equal(3.60m, (decimal)listed["total"]);
+                Assert.Equal(3.60m, (decimal)detail["total"]);
+            }
         }
 
         // 4. A redelivered webhook pays once.

@@ -23,7 +23,7 @@ namespace Tillcarry.Legacy.Data
         public List<Payment> Payments { get; set; } = new List<Payment>();
     }
 
-    // DiscountType 0 is a percent off the line, 1 is a fixed amount off the line.
+    // DiscountType 0 is a percent off the line, 1 is a fixed amount off each unit.
     public class SaleItem
     {
         public int Id { get; set; }

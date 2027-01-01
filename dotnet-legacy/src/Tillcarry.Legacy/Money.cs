@@ -7,13 +7,18 @@ namespace Tillcarry.Legacy
 {
     public static class Money
     {
-        // A line total: percent or fixed discount off quantity times price, rounded to the cent.
-        // Halfway goes away from zero because that is what the till and its reports have always shown; Math.Round alone goes to the even neighbour.
+        // A line total, by the till's rule (OSPOS 3.3.9, Sale_lib::get_item_discount): a percent comes off the line, a fixed
+        // amount comes off each unit, and the discount is rounded to the cent before it is taken off.
         public static decimal LineTotal(SaleItem i)
         {
-            var gross = i.Quantity * i.UnitPrice;
-            var net = i.DiscountType == 0 ? gross * (1m - i.Discount / 100m) : gross - i.Discount;
-            return Math.Round(net, 2, MidpointRounding.AwayFromZero);
+            var offPerUnit = i.DiscountType == 0 ? i.UnitPrice * i.Discount / 100m : i.Discount;
+            return Cents(i.Quantity * i.UnitPrice - Cents(i.Quantity * offPerUnit));
+        }
+
+        // Halfway goes away from zero because that is what the till and its reports have always shown; Math.Round alone goes to the even neighbour.
+        static decimal Cents(decimal value)
+        {
+            return Math.Round(value, 2, MidpointRounding.AwayFromZero);
         }
 
         // Payments minus refunds.
